@@ -1,0 +1,6 @@
+{
+  "name": "espoir | 실크 스킨 레이어 쿠션 SPF42 PA++",
+  "description": "에스쁘아 실크 스킨 레이어 쿠션 SPF42 PA++ 인터랙티브 프로덕트 쇼케이스 및 쉐이드 파인더 프로토타입",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>espoir | 실크 스킨 레이어 쿠션 SPF42 PA++</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Cormorant Garamond (Editorial Serif) + Pretendard (Crisp Korean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            porcelain: '#F7FAFD',
+            icymist: '#EEF5FB',
+            coolsky: '#DCEAF6',
+            silksky: '#89B0D0',
+            deepslate: '#182028',
+            coolgray: '#5B6977',
+            subtlegray: '#8A98A6',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-porcelain: #F7FAFD;
+      --bg-icymist: #EEF5FB;
+      --border-coolsky: #DCEAF6;
+      --accent-silksky: #89B0D0;
+      --text-deep: #182028;
+      --text-cool: #5B6977;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-porcelain);
+      color: var(--text-deep);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Flowing Translucent Silk Background Canvas */
+    #silkCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    /* Architectural Hairline Surfaces (Zero Pill / Zero Heavy Radius) */
+    .editorial-nav {
+      background: rgba(247, 250, 253, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid #DCEAF6;
+    }
+
+    .editorial-surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #DCEAF6;
+    }
+
+    /* 3D Asset Architectural Placeholder Box */
+    .placeholder-3d {
+      position: relative;
+      background-color: rgba(247, 250, 253, 0.85);
+      background-image:
+        linear-gradient(to right, rgba(137, 176, 208, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(137, 176, 208, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px dashed #89B0D0;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .placeholder-3d:hover {
+      border-color: #182028;
+      background-color: rgba(238, 245, 251, 0.9);
+    }
+
+    /* Corner Architectural Crosshairs (+) */
+    .crosshair {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: '';
+      position: absolute;
+      background-color: #182028;
+      opacity: 0.55;
+    }
+    .crosshair::before {
+      width: 14px;
+      height: 1px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+    .crosshair::after {
+      width: 1px;
+      height: 14px;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+    }
+    .crosshair-tl { top: 10px; left: 10px; }
+    .crosshair-tr { top: 10px; right: 10px; }
+    .crosshair-bl { bottom: 10px; left: 10px; }
+    .crosshair-br { bottom: 10px; right: 10px; }
+
+    /* Sharp Rectangular Color Chip */
+    .color-chip-rect {
+      position: relative;
+      border-radius: 0px;
+      padding: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .color-chip-rect:hover {
+      border-color: #89B0D0;
+    }
+    .color-chip-rect.active {
+      border-color: #182028;
+    }
+
+    /* Underline Tab Active Indicator */
+    .u-tab {
+      position: relative;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .u-tab.active {
+      color: #182028;
+      border-bottom-color: #182028;
+    }
+
+    /* Rectangular Slide Rail Switch (TONE LOCK) */
+    .rail-switch {
+      position: relative;
+      border: 1px solid #89B0D0;
+      background: #EEF5FB;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .rail-switch.is-on {
+      border-color: #182028;
+      background: #DCEAF6;
+    }
+    .rail-thumb {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rail-switch.is-on .rail-thumb {
+      transform: translateX(100%);
+    }
+
+    /* Before / After Slider */
+    .ba-container {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    /* Accordion */
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .accordion-item.open .accordion-body {
+      max-height: 460px;
+    }
+    .accordion-item.open .accordion-plus {
+      transform: rotate(45deg);
+    }
+
+    /* Sticky Full-Width Bottom Bar */
+    #stickyBuyBar {
+      transform: translateY(110%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #stickyBuyBar.show {
+      transform: translateY(0);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="selection:bg-coolsky selection:text-deepslate">
+
+  <!-- Flowing Translucent Icy Silk Canvas -->
+  <canvas id="silkCanvas" aria-hidden="true"></canvas>
+
+  <div class="relative z-10">
+
+    <!-- =========================================================
+         SECTION 0: GNB (EDITORIAL HAIRLINE HEADER)
+    ========================================================== -->
+    <header class="editorial-nav fixed top-0 left-0 right-0 z-40">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+        <a href="#overview" class="text-2xl font-bold tracking-tight text-deepslate hover:opacity-75 transition">
+          espoir
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-wider uppercase text-coolgray">
+          <a href="#overview" class="hover:text-deepslate transition py-1">Overview</a>
+          <a href="#design" class="hover:text-deepslate transition py-1">Design</a>
+          <a href="#tech" class="hover:text-deepslate transition py-1">Tech</a>
+          <a href="#color" class="hover:text-deepslate transition py-1">Color</a>
+          <a href="#artist-tip" class="hover:text-deepslate transition py-1">Artist Tip</a>
+          <a href="#lineup" class="hover:text-deepslate transition py-1">Line-up</a>
+        </nav>
+
+        <button onclick="openBuyModal()" class="px-5 py-2.5 bg-deepslate text-white text-xs font-semibold tracking-widest uppercase hover:bg-silksky hover:text-deepslate transition rounded-[1px]">
+          BUY NOW
+        </button>
+      </div>
+    </header>
+
+
+    <!-- =========================================================
+         SECTION 1: INTERACTIVE HERO & SMART BUY BOX (50:50)
+    ========================================================== -->
+    <section id="overview" class="pt-24 pb-16 lg:pt-28 lg:pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+        <!-- LEFT: VISUAL STAGE WITH UNDERLINE TABS -->
+        <div class="lg:col-span-6">
+          <!-- Underline Tab Bar -->
+          <div class="flex items-center gap-6 border-b border-coolsky mb-5">
+            <button id="hero-tab-3d" onclick="switchHeroTab('3d')" class="u-tab active pb-3 text-xs font-semibold tracking-wider uppercase text-coolgray">
+              01. 3D 패키지
+            </button>
+            <button id="hero-tab-swatch" onclick="switchHeroTab('swatch')" class="u-tab pb-3 text-xs font-semibold tracking-wider uppercase text-coolgray">
+              02. 컬러 발색 프리뷰
+            </button>
+            <button id="hero-tab-mood" onclick="switchHeroTab('mood')" class="u-tab pb-3 text-xs font-semibold tracking-wider uppercase text-coolgray">
+              03. 캠페인 무드
+            </button>
+          </div>
+
+          <!-- Stage Container -->
+          <div class="relative min-h-[440px] sm:min-h-[540px]">
+
+            <!-- TAB 01: 3D PACKAGE PLACEHOLDER BOX -->
+            <div id="hero-panel-3d" class="hero-panel placeholder-3d w-full h-[440px] sm:h-[540px] flex flex-col items-center justify-center p-8 text-center">
+              <div class="crosshair crosshair-tl"></div>
+              <div class="crosshair crosshair-tr"></div>
+              <div class="crosshair crosshair-bl"></div>
+              <div class="crosshair crosshair-br"></div>
+
+              <span class="text-[11px] font-mono tracking-widest text-silksky uppercase border-b border-coolsky pb-1 mb-5">
+                STAGE 01 · 3D VIEWPORT
+              </span>
+
+              <div class="w-14 h-14 border border-silksky bg-white/90 flex items-center justify-center mb-5">
+                <svg class="w-7 h-7 text-deepslate" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="square" stroke-linejoin="miter" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                </svg>
+              </div>
+
+              <p class="font-serif italic text-2xl sm:text-3xl text-deepslate mb-2">
+                Silk Skin Layer Cushion 3D
+              </p>
+              <p class="text-xs sm:text-sm font-bold text-deepslate tracking-tight">
+                [ 3D ASSET PLACEHOLDER ] — ChatGPT 3D 모델 삽입 영역
+              </p>
+              <p class="text-xs text-coolgray mt-1.5">
+                (권장 비율 1:1 / PNG·GLB · 배경 투명 또는 #F7FAFD)
+              </p>
+
+              <div class="absolute bottom-4 left-6 right-6 flex justify-between text-[10px] font-mono text-subtlegray border-t border-coolsky/70 pt-2">
+                <span>FRAME: 1:1 SQUARE</span>
+                <span>SURFACE: ICY SKY #F7FAFD</span>
+              </div>
+            </div>
+
+            <!-- TAB 02: LIVE COLOR SWATCH PREVIEW -->
+            <div id="hero-panel-swatch" class="hero-panel hidden editorial-surface w-full h-[440px] sm:h-[540px] p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-coolsky pb-3">
+                <span class="text-[11px] font-mono tracking-widest text-silksky uppercase">Live Shade Swatch</span>
+                <span id="heroSwatchCode" class="text-xs font-bold text-deepslate">20.5 PEACH OOLONG</span>
+              </div>
+
+              <div class="my-auto flex flex-col items-center justify-center py-4">
+                <div class="w-64 h-44 sm:w-72 sm:h-48 flex items-center justify-center">
+                  <svg viewBox="0 0 320 200" class="w-full h-full">
+                    <defs>
+                      <linearGradient id="smearGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop id="smearStop1" offset="0%" stop-color="#F8E3D8" />
+                        <stop id="smearStop2" offset="55%" stop-color="#F0CEBD" />
+                        <stop id="smearStop3" offset="100%" stop-color="#DFB6A2" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M30,126 C42,64 112,34 192,42 C248,48 290,74 294,102 C296,128 240,158 166,162 C102,165 22,172 30,126 Z" fill="url(#smearGrad)" />
+                    <path d="M72,96 C108,68 176,58 236,72" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="5" stroke-linecap="square" />
+                  </svg>
+                </div>
+                <h3 id="heroSwatchName" class="text-xl font-bold text-deepslate mt-2">20.5 피치우롱 (Peach Oolong)</h3>
+                <p id="heroSwatchDesc" class="text-xs sm:text-sm text-coolgray mt-1.5 text-center max-w-sm leading-relaxed">
+                  은은한 피치 빛에 우롱티 섞은 듯, 맑지만 과하지 않은 밀키 핑크 베이지
+                </p>
+              </div>
+
+              <div class="border-t border-coolsky pt-4 flex items-center justify-between text-xs">
+                <span class="text-coolgray uppercase tracking-wider font-mono text-[11px]">Recommended</span>
+                <span id="heroSwatchRec" class="font-semibold text-deepslate">20.5호 · 21호보다 반 톤 화사한 표현</span>
+              </div>
+            </div>
+
+            <!-- TAB 03: CAMPAIGN MOOD (AESPA GISELLE) -->
+            <div id="hero-panel-mood" class="hero-panel hidden editorial-surface w-full h-[440px] sm:h-[540px] p-8 flex flex-col justify-between" style="background: linear-gradient(155deg, #EEF5FB 0%, #F7FAFD 50%, #DCEAF6 100%);">
+              <div class="flex items-start justify-between border-b border-coolsky pb-4">
+                <div>
+                  <span class="text-[11px] font-mono tracking-widest text-silksky uppercase">Campaign Editorial</span>
+                  <h3 class="font-serif italic text-3xl text-deepslate mt-0.5">Silk Skin Layer</h3>
+                </div>
+                <span class="text-xs font-semibold text-deepslate border border-deepslate/30 px-2.5 py-1 bg-white/70">
+                  Model · 에스파 지젤(Giselle)
+                </span>
+              </div>
+
+              <div class="my-auto flex flex-col items-center justify-center">
+                <div class="w-52 h-64 sm:w-60 sm:h-72 border border-dashed border-silksky bg-white/70 flex flex-col items-center justify-center p-5 text-center">
+                  <span class="text-xs font-bold text-deepslate">에스파 지젤(Giselle) 화보 컷</span>
+                  <span class="text-[11px] text-coolgray mt-1.5 leading-relaxed">
+                    쿨 실버 · 아이시 스카이 톤앤매너<br />캠페인 메인 비주얼 영역
+                  </span>
+                </div>
+              </div>
+
+              <div class="border-t border-coolsky pt-3 flex items-center justify-between text-xs text-coolgray">
+                <span>가볍게 스며드는 초슬림 레이어로 완성되는 결 커버</span>
+                <span class="font-serif italic text-deepslate text-sm">SPF42 PA++</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: SMART BUY BOX -->
+        <div class="lg:col-span-6 lg:pt-8">
+          <div class="editorial-surface p-7 sm:p-10">
+            <!-- Sharp Editorial Eyebrow (NO 'NEW' text) -->
+            <div class="flex items-center justify-between border-b border-coolsky pb-3 mb-5">
+              <span class="text-[11px] font-mono font-semibold tracking-[0.2em] text-silksky uppercase">
+                SIGNATURE SILK MATTE
+              </span>
+              <span class="text-[11px] font-mono text-coolgray">
+                SPF42 PA++
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight leading-tight">
+              실크 스킨 레이어 쿠션 SPF42 PA++
+            </h1>
+            <p class="font-serif text-lg sm:text-xl text-coolgray tracking-wide mt-1">
+              SILK SKIN LAYER CUSHION SPF42 PA++
+            </p>
+
+            <!-- Core 1-line Description -->
+            <p class="text-sm text-coolgray leading-relaxed mt-5">
+              특허기술 적용 슬릭 실크 레이어가 스미듯이 유연하게 밀착되어 오랜 시간 예쁜 피부를 연출해주는 실키 매트 쿠션 파운데이션
+            </p>
+
+            <!-- Pure Typographic Hashtags (NO Pill Boxes) -->
+            <div class="mt-4 text-xs font-medium tracking-wide text-deepslate flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span>#초슬림결커버</span>
+              <span class="text-silksky">/</span>
+              <span>#실크매트</span>
+              <span class="text-silksky">/</span>
+              <span>#숨쉬는쿠션</span>
+            </div>
+
+            <!-- Price & Spec Row -->
+            <div class="flex items-baseline justify-between border-y border-coolsky py-5 my-6">
+              <span class="text-2xl sm:text-3xl font-bold text-deepslate tracking-tight">₩ 40,000</span>
+              <span class="text-xs font-mono text-coolgray">7 Colors / 13g × 2ea</span>
+            </div>
+
+            <!-- 7 Rectangular Color Chips -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono uppercase tracking-widest text-coolgray">Shade Selection</span>
+                <span id="buyBoxSelectedName" class="text-sm font-bold text-deepslate">20.5 피치우롱</span>
+              </div>
+
+              <div id="heroColorChips" class="grid grid-cols-7 gap-2 mb-4">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Live Shade Brief Line -->
+              <div class="border border-coolsky bg-porcelain px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span id="buyBoxSwatchSquare" class="w-4 h-4 border border-black/15 shrink-0" style="background-color:#F0CEBD;"></span>
+                  <span id="buyBoxGuideText" class="text-xs text-coolgray truncate">밀키 핑크 베이지 · 20.5호 추천</span>
+                </div>
+                <button onclick="switchHeroTab('swatch')" class="text-[11px] font-semibold text-deepslate underline underline-offset-4 hover:text-silksky shrink-0">
+                  발색 프리뷰
+                </button>
+              </div>
+            </div>
+
+            <!-- Rectangular Primary CTA -->
+            <div class="mt-7">
+              <button onclick="openBuyModal()" class="w-full py-4 bg-deepslate text-white text-xs font-bold tracking-[0.22em] uppercase hover:bg-silksky hover:text-deepslate transition rounded-[1px]">
+                BUY NOW
+              </button>
+              <p class="text-[11px] text-subtlegray text-center mt-2.5">
+                공식 구매처로 이동합니다 · 최종 혜택가는 구매처와 상이할 수 있습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 2: 21mm SUPER-SLEEK FORM FACTOR SHOWCASE
+    ========================================================== -->
+    <section id="design" class="py-20 lg:py-28 px-5 sm:px-8 max-w-7xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-coolsky pb-6 mb-10 gap-4">
+        <div>
+          <span class="text-[11px] font-mono tracking-[0.22em] text-silksky uppercase">02 / The Ultra-Slim Design</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight mt-2">
+            21mm 수퍼슬릭 폼팩터
+          </h2>
+        </div>
+        <p class="text-sm text-coolgray max-w-md">
+          용량(13g)은 그대로 유지하면서 자사 운영 쿠션 대비 가장 얇고 컴팩트한 비율로 정제된 패키지 설계.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Left: 3D Form Factor Placeholder with Dimension Guide Overlay Toggle -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between border border-b-0 border-coolsky bg-white/80 px-4 py-2.5">
+            <span class="text-[11px] font-mono text-coolgray">3D FORM FACTOR VIEWPORT</span>
+            <button id="dimGuideToggle" onclick="toggleDimGuide()" class="text-[11px] font-semibold text-deepslate border border-deepslate px-3 py-1 bg-icymist hover:bg-deepslate hover:text-white transition">
+              치수선 가이드: ON
+            </button>
+          </div>
+
+          <div class="placeholder-3d flex-1 min-h-[360px] sm:min-h-[420px] flex flex-col items-center justify-center p-8 text-center relative">
+            <div class="crosshair crosshair-tl"></div>
+            <div class="crosshair crosshair-tr"></div>
+            <div class="crosshair crosshair-bl"></div>
+            <div class="crosshair crosshair-br"></div>
+
+            <!-- Dimension Guide Overlay (21mm / 78Φ) -->
+            <div id="dimGuideOverlay" class="pointer-events-none absolute inset-6 border border-silksky/60 flex flex-col justify-between p-3 transition-opacity duration-300">
+              <div class="flex items-center justify-between text-[11px] font-mono text-deepslate">
+                <span class="bg-white/90 px-2 py-0.5 border border-coolsky">DIAMETER: 78Φ</span>
+                <span class="bg-white/90 px-2 py-0.5 border border-coolsky">THICKNESS: 21mm</span>
+              </div>
+              <!-- Center Cross Dimension Lines -->
+              <div class="w-full border-t border-dashed border-silksky/70 relative my-auto">
+                <span class="absolute right-0 -top-5 text-[10px] font-mono text-silksky bg-porcelain px-1">← 78mm →</span>
+              </div>
+              <div class="text-right text-[10px] font-mono text-silksky">
+                PATENT NO. 10-2026-0009640
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm font-bold text-deepslate z-10">
+              [ 3D ASSET PLACEHOLDER ] — ChatGPT 3D 모델 삽입 영역
+            </p>
+            <p class="text-xs text-coolgray mt-1.5 z-10">
+              21mm 초슬림 용기 측면 &amp; 회전 3D 에셋 (권장 비율 1:1 / PNG·GLB)
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: 1px Hairline 4-Split Spec Grid -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 border-t border-l border-coolsky bg-white/85">
+          <!-- Spec 1 -->
+          <div class="p-7 border-r border-b border-coolsky flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-silksky">01 / SLIMNESS</span>
+              <p class="font-serif text-4xl text-deepslate mt-2">21mm</p>
+              <h3 class="text-base font-bold text-deepslate mt-2">수퍼슬릭 폼팩터</h3>
+              <p class="text-xs text-coolgray leading-relaxed mt-2">
+                자사 쿠션 대비 가장 얇고 가벼운 용기 설계. 얇아진 두께에도 본품 용량(13g)은 그대로 유지했습니다.
+              </p>
+            </div>
+            <p class="text-[10px] font-mono text-subtlegray mt-5">특허 출원번호 10-2026-0009640</p>
+          </div>
+
+          <!-- Spec 2 -->
+          <div class="p-7 border-r border-b border-coolsky flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-silksky">02 / ERGONOMICS</span>
+              <p class="font-serif text-4xl text-deepslate mt-2">78Φ</p>
+              <h3 class="text-base font-bold text-deepslate mt-2">78파이 컴팩트 그립</h3>
+              <p class="text-xs text-coolgray leading-relaxed mt-2">
+                한 손에 안정적으로 감기는 정제된 비율로, 휴대성과 사용 시 그립감을 동시에 극대화했습니다.
+              </p>
+            </div>
+            <p class="text-[10px] font-mono text-subtlegray mt-5">SUPER COMPACT RATIO</p>
+          </div>
+
+          <!-- Spec 3 -->
+          <div class="p-7 border-r border-b border-coolsky flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-silksky">03 / DETAIL</span>
+              <p class="font-serif text-3xl text-deepslate mt-2">Non-Slip</p>
+              <h3 class="text-base font-bold text-deepslate mt-2">정교한 논슬립 디테일</h3>
+              <p class="text-xs text-coolgray leading-relaxed mt-2">
+                슬림한 실루엣을 해치지 않으면서 미끄러짐 없이 부드럽게 열리는 측면 논슬립 오픈 그립.
+              </p>
+            </div>
+            <p class="text-[10px] font-mono text-subtlegray mt-5">REFINED TACTILE EDGE</p>
+          </div>
+
+          <!-- Spec 4 -->
+          <div class="p-7 border-r border-b border-coolsky flex flex-col justify-between bg-icymist/45">
+            <div>
+              <span class="text-[11px] font-mono text-silksky">04 / COMPATIBILITY</span>
+              <p class="font-serif text-3xl text-deepslate mt-2">BE Line</p>
+              <h3 class="text-base font-bold text-deepslate mt-2">기존 BE 쿠션 리필 호환</h3>
+              <p class="text-xs text-coolgray leading-relaxed mt-2">
+                기존 에스쁘아 비벨벳 커버 쿠션 및 비글로우 볼륨 쿠션 용기와 리필 호환이 가능합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-coolsky flex items-center gap-2 text-[11px] font-semibold text-deepslate">
+              <span>실크 스킨</span>
+              <span class="text-silksky">⇄</span>
+              <span class="text-coolgray">비벨벳</span>
+              <span class="text-silksky">⇄</span>
+              <span class="text-coolgray">비글로우</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 3: 3 CORE TECHNOLOGIES (RECTANGULAR INDEX TABS)
+    ========================================================== -->
+    <section id="tech" class="py-20 lg:py-28 px-5 sm:px-8 max-w-7xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-coolsky pb-6 mb-8 gap-4">
+        <div>
+          <span class="text-[11px] font-mono tracking-[0.22em] text-silksky uppercase">03 / Core Technology</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight mt-2">
+            데이터로 증명된 3대 실크 테크놀로지
+          </h2>
+        </div>
+        <p class="text-sm text-coolgray">
+          각 탭을 선택해 임상 데이터와 인터랙티브 시뮬레이션을 확인하세요.
+        </p>
+      </div>
+
+      <!-- Rectangular 3-Column Index Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 border border-coolsky bg-white/80 mb-8">
+        <button id="tech-tab-1" onclick="switchTechTab(1)" class="tech-tab-btn px-6 py-4 text-left border-b sm:border-b-0 sm:border-r border-coolsky bg-deepslate text-white transition">
+          <span class="block text-[10px] font-mono tracking-widest opacity-70">01 / BREATHABLE</span>
+          <span class="block text-sm font-bold mt-0.5">숨쉬는 초슬림 실크 레이어</span>
+        </button>
+        <button id="tech-tab-2" onclick="switchTechTab(2)" class="tech-tab-btn px-6 py-4 text-left border-b sm:border-b-0 sm:border-r border-coolsky text-coolgray hover:bg-icymist transition">
+          <span class="block text-[10px] font-mono tracking-widest opacity-70">02 / TONE LOCK™</span>
+          <span class="block text-sm font-bold mt-0.5">24시간 안티다크닝 컬러</span>
+        </button>
+        <button id="tech-tab-3" onclick="switchTechTab(3)" class="tech-tab-btn px-6 py-4 text-left text-coolgray hover:bg-icymist transition">
+          <span class="block text-[10px] font-mono tracking-widest opacity-70">03 / SKINIFICATION</span>
+          <span class="block text-sm font-bold mt-0.5">스키니피케이션 비건 텍스처</span>
+        </button>
+      </div>
+
+      <!-- TAB 01: BREATHABLE & BEFORE/AFTER DRAG SLIDER -->
+      <div id="tech-panel-1" class="tech-panel editorial-surface p-7 sm:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 space-y-5">
+            <span class="text-xs font-mono text-silksky uppercase tracking-widest">Point 01 · Breathable Layer</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-deepslate leading-snug">
+              통기율 96.6% 초슬림 레이어,<br />24시간 매끈한 모공·결 커버
+            </h3>
+            <p class="text-sm text-coolgray leading-relaxed">
+              아모레퍼시픽 독자 특허기술(얇은 미세 메쉬막 형성 조성물)이 적용되어 피부가 숨 쉬듯 답답함 없이 밀착되며, 공들인 듯 매끈한 피부결을 구현합니다.
+            </p>
+
+            <div class="grid grid-cols-2 border border-coolsky bg-porcelain">
+              <div class="p-4 border-r border-coolsky">
+                <span class="text-[11px] text-coolgray">통기성 평가시험 완료</span>
+                <p class="font-serif text-3xl font-semibold text-deepslate mt-1">96.6%</p>
+              </div>
+              <div class="p-4">
+                <span class="text-[11px] text-coolgray">모공·결 커버 지속</span>
+                <p class="font-serif text-3xl font-semibold text-deepslate mt-1">24H</p>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-subtlegray leading-relaxed">
+              *특허 출원번호: P2025-00043-KR01 · 시험기관: (주)더마프로 (만 25~35세 여성 31명 대상 인체적용시험)
+            </p>
+          </div>
+
+          <!-- Before / After Drag Comparison Slider -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between text-xs text-coolgray mb-2">
+              <span class="font-semibold text-deepslate">Before / After 모공·결 커버 비교</span>
+              <span class="font-mono text-[11px] text-silksky">← DRAG SLIDER →</span>
+            </div>
+
+            <div id="baContainer" class="ba-container relative w-full h-[300px] sm:h-[360px] border border-coolsky overflow-hidden cursor-ew-resize">
+              <!-- AFTER Layer -->
+              <div class="absolute inset-0 flex items-center justify-center" style="background: radial-gradient(circle at 45% 40%, #FCECE3 0%, #F4D9CA 55%, #E8C5B3 100%);">
+                <div class="absolute inset-0 opacity-45" style="background: linear-gradient(125deg, rgba(255,255,255,0.6) 0%, transparent 48%, rgba(255,255,255,0.28) 100%);"></div>
+                <span class="absolute top-3 right-3 px-3 py-1 bg-deepslate text-white text-[11px] font-mono tracking-wider">
+                  AFTER · SILK LAYER
+                </span>
+                <div class="text-center px-6">
+                  <p class="font-serif italic text-2xl sm:text-3xl text-deepslate/80">Ultra-Slim Silk Cover</p>
+                  <p class="text-xs text-deepslate/60 mt-1">24시간 모공·피부결 균일 밀착</p>
+                </div>
+              </div>
+
+              <!-- BEFORE Layer -->
+              <div id="baBefore" class="absolute inset-0 overflow-hidden" style="width: 50%;">
+                <div class="w-full h-full relative" style="background: radial-gradient(circle at 45% 40%, #F5DACB 0%, #E7C1AE 60%, #D9AE99 100%); min-width: 100%;">
+                  <div class="absolute inset-0 opacity-45" style="background-image: radial-gradient(#9C6A54 1px, transparent 1px), radial-gradient(#B5836B 1.2px, transparent 1.2px); background-size: 13px 13px; background-position: 0 0, 6px 6px;"></div>
+                  <span class="absolute top-3 left-3 px-3 py-1 bg-white/90 text-deepslate border border-coolsky text-[11px] font-mono tracking-wider">
+                    BEFORE · BARE SKIN
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sharp Vertical Divider & Square Handle -->
+              <div id="baHandle" class="absolute top-0 bottom-0 w-px bg-deepslate" style="left: 50%;">
+                <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 bg-white border border-deepslate flex items-center justify-center text-deepslate text-xs font-bold shadow-sm">
+                  ⇄
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 02: TONE LOCK RECTANGULAR SLIDE RAIL SWITCH -->
+      <div id="tech-panel-2" class="tech-panel hidden editorial-surface p-7 sm:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 space-y-5">
+            <span class="text-xs font-mono text-silksky uppercase tracking-widest">Point 02 · AP GRID Color System</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-deepslate leading-snug">
+              TONE LOCK™ 테크놀로지로<br />24시간 화사한 상앗빛 컬러
+            </h3>
+            <p class="text-sm text-coolgray leading-relaxed">
+              KAIST Color Lab &amp; 아모레퍼시픽 공동개발 컬러체계 <strong>AP GRID</strong>를 기준으로 설계되었습니다. 얇고 새틴한 보호막이 다크닝을 차단합니다.
+            </p>
+
+            <!-- Rectangular Slide Rail Switch -->
+            <div class="pt-2">
+              <p class="text-[11px] font-mono text-coolgray uppercase mb-2">Interactive Anti-Darkening Switch</p>
+              <button id="toneLockRail" onclick="toggleToneLock()" aria-pressed="true" class="rail-switch is-on w-full max-w-xs h-12 flex items-center cursor-pointer focus:outline-none">
+                <div class="rail-thumb absolute top-0 left-0 w-1/2 h-full bg-deepslate z-0"></div>
+                <span id="railLabelOff" class="relative z-10 w-1/2 text-center text-xs font-mono font-semibold text-coolgray transition">OFF</span>
+                <span id="railLabelOn" class="relative z-10 w-1/2 text-center text-xs font-mono font-bold text-white transition">TONE LOCK ON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Stage Time Simulation (사용 직후 -> 8시간 후 -> 24시간 후) -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between text-xs mb-3">
+              <span class="font-bold text-deepslate">시간 경과별 톤 유지 시뮬레이션</span>
+              <span id="toneLockStatusBadge" class="font-mono text-[11px] text-deepslate bg-icymist border border-coolsky px-2.5 py-0.5">
+                TONE LOCK™ ACTIVE · 다크닝 차단
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 border border-coolsky bg-white">
+              <!-- 0H -->
+              <div class="p-4 border-r border-coolsky text-center">
+                <div id="toneBox0" class="h-32 sm:h-40 border border-black/5 mb-3 transition-colors duration-500" style="background-color: #F2D7C7;"></div>
+                <p class="text-xs font-bold text-deepslate">사용 직후</p>
+                <p class="text-[11px] text-coolgray mt-0.5">맑은 상앗빛 톤</p>
+              </div>
+              <!-- 8H -->
+              <div class="p-4 border-r border-coolsky text-center">
+                <div id="toneBox8" class="h-32 sm:h-40 border border-black/5 mb-3 transition-colors duration-500" style="background-color: #F1D5C4;"></div>
+                <p class="text-xs font-bold text-deepslate">8시간 후</p>
+                <p id="toneDesc8" class="text-[11px] text-coolgray mt-0.5">화사함 그대로 유지</p>
+              </div>
+              <!-- 24H -->
+              <div class="p-4 text-center">
+                <div id="toneBox24" class="h-32 sm:h-40 border border-black/5 mb-3 transition-colors duration-500" style="background-color: #EFD2C0;"></div>
+                <p class="text-xs font-bold text-deepslate">24시간 후</p>
+                <p id="toneDesc24" class="text-[11px] text-coolgray mt-0.5">안티다크닝 시험 완료</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 03: SKINIFICATION VEGAN TEXTURE -->
+      <div id="tech-panel-3" class="tech-panel hidden editorial-surface p-7 sm:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <span class="text-xs font-mono text-silksky uppercase tracking-widest">Point 03 · Vegan Formula</span>
+              <h3 class="text-2xl sm:text-3xl font-bold text-deepslate mt-1">스키니피케이션 비건 텍스처</h3>
+            </div>
+
+            <!-- Ingredient Spec Table -->
+            <table class="w-full border border-coolsky text-xs">
+              <tbody class="divide-y divide-coolsky">
+                <tr class="bg-porcelain">
+                  <td class="p-3 font-bold text-deepslate w-36 border-r border-coolsky">NMN</td>
+                  <td class="p-3 text-coolgray">자사 최초 적용 스킨케어 핵심 성분 (Nicotinamide Mononucleotide)</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-deepslate border-r border-coolsky">DUAL PDRN</td>
+                  <td class="p-3 text-coolgray">두 가지 PDRN(Lacto PDRN + BLUE PDRN) 결합 배합</td>
+                </tr>
+                <tr class="bg-porcelain">
+                  <td class="p-3 font-bold text-deepslate border-r border-coolsky">저분자 히알루론산</td>
+                  <td class="p-3 text-coolgray">피부 속까지 깊이 있는 보습과 편안한 밀착감 제공</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Clean Formula Checklist -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="border border-coolsky bg-white px-3 py-2 text-deepslate font-medium">✓ 피부 자극 스코어 0.0</div>
+              <div class="border border-coolsky bg-white px-3 py-2 text-deepslate font-medium">✓ 비건 인증 완료</div>
+              <div class="border border-coolsky bg-white px-3 py-2 text-deepslate font-medium">✓ 알레르기 유발 향료 FREE</div>
+              <div class="border border-coolsky bg-white px-3 py-2 text-deepslate font-medium">✓ 9가지 성분 FREE</div>
+            </div>
+          </div>
+
+          <!-- Clinical Moisture Bar Chart -->
+          <div class="lg:col-span-6 border border-coolsky bg-porcelain p-6 sm:p-8">
+            <div class="flex items-center justify-between border-b border-coolsky pb-4 mb-6">
+              <div>
+                <p class="text-xs font-bold text-deepslate">피부 수분량 증대 인체 적용 시험 완료</p>
+                <p class="text-[11px] text-subtlegray mt-0.5">만 25~35세 여성 피험자 30명 · (주)더마프로</p>
+              </div>
+              <span class="font-serif text-2xl font-bold text-deepslate bg-icymist border border-coolsky px-3 py-1">
+                +6.868%
+              </span>
+            </div>
+
+            <div class="flex items-end justify-around h-48 pt-6 border-b border-deepslate/20">
+              <div class="flex flex-col items-center w-24">
+                <span class="text-xs font-mono text-coolgray mb-2">63.121</span>
+                <div id="moistureBarBefore" class="w-16 bg-coolsky transition-all duration-700" style="height: 118px;"></div>
+              </div>
+              <div class="flex flex-col items-center w-24">
+                <span class="text-sm font-mono font-bold text-deepslate mb-2">67.456</span>
+                <div id="moistureBarAfter" class="w-16 bg-deepslate transition-all duration-700" style="height: 148px;"></div>
+              </div>
+            </div>
+
+            <div class="flex justify-around text-xs font-semibold text-coolgray mt-3">
+              <span class="w-24 text-center">사용 전</span>
+              <span class="w-24 text-center text-deepslate">사용 직후</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 4: 7-SHADE COLOR FINDER & SOYOON CO-CREATION
+    ========================================================== -->
+    <section id="color" class="py-20 lg:py-28 px-5 sm:px-8 max-w-7xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-coolsky pb-6 mb-10 gap-4">
+        <div>
+          <span class="text-[11px] font-mono tracking-[0.22em] text-silksky uppercase">04 / Color Shade &amp; Co-Creation</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight mt-2">
+            AP GRID 기반 7가지 쉐이드 파인더
+          </h2>
+        </div>
+        <p class="text-sm text-coolgray">
+          쉐이드를 선택하면 13호·21호·23호 피부톤 위에서의 발색 차이를 비교할 수 있습니다.
+        </p>
+      </div>
+
+      <!-- PART A: 7-SHADE FINDER -->
+      <div class="editorial-surface p-6 sm:p-10 mb-10">
+        <!-- 7 Rectangular Shade Buttons -->
+        <div id="colorFinderTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 border-t border-l border-coolsky mb-8">
+          <!-- Rendered via JS -->
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <!-- Skin Tone Comparison Strip (13호 / 21호 / 23호) -->
+          <div class="lg:col-span-7 grid grid-cols-3 border border-coolsky">
+            <div class="border-r border-coolsky flex flex-col">
+              <div class="h-36 sm:h-44 flex items-center justify-center relative" style="background-color: #F6E4D8;">
+                <div class="sim-swatch w-16 h-10 border border-white/50 shadow-sm transition-colors duration-300" style="background-color: #F0CEBD;"></div>
+              </div>
+              <div class="bg-white py-2.5 text-center border-t border-coolsky text-xs font-semibold text-deepslate">13호 피부톤</div>
+            </div>
+            <div class="border-r border-coolsky flex flex-col">
+              <div class="h-36 sm:h-44 flex items-center justify-center relative" style="background-color: #ECCBB5;">
+                <div class="sim-swatch w-16 h-10 border border-white/50 shadow-sm transition-colors duration-300" style="background-color: #F0CEBD;"></div>
+              </div>
+              <div class="bg-white py-2.5 text-center border-t border-coolsky text-xs font-semibold text-deepslate">21호 피부톤</div>
+            </div>
+            <div class="flex flex-col">
+              <div class="h-36 sm:h-44 flex items-center justify-center relative" style="background-color: #DCAD8D;">
+                <div class="sim-swatch w-16 h-10 border border-white/50 shadow-sm transition-colors duration-300" style="background-color: #F0CEBD;"></div>
+              </div>
+              <div class="bg-white py-2.5 text-center border-t border-coolsky text-xs font-semibold text-deepslate">23호 피부톤</div>
+            </div>
+          </div>
+
+          <!-- Selected Shade Detail Box -->
+          <div class="lg:col-span-5 border border-coolsky bg-porcelain p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3.5 border-b border-coolsky pb-4">
+                <span id="finderSwatchSquare" class="w-9 h-9 border border-black/15 shrink-0" style="background-color: #F0CEBD;"></span>
+                <div>
+                  <h3 id="finderShadeTitle" class="text-lg font-bold text-deepslate">20.5 피치우롱</h3>
+                  <p id="finderShadeTone" class="text-xs font-medium text-silksky">밀키 핑크 베이지 (에스쁘아 × 소윤)</p>
+                </div>
+              </div>
+              <p id="finderShadeDesc" class="text-sm text-coolgray leading-relaxed mt-4">
+                은은한 피치 빛에 우롱티 섞은 듯, 맑지만 과하지 않은 밀키 핑크 베이지 쉐이드.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-coolsky flex items-center justify-between text-xs">
+              <span class="font-mono text-subtlegray uppercase">Recommend</span>
+              <span id="finderShadeRec" class="font-bold text-deepslate">20.5호 추천</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: ESPOIR X SOYOON EDITORIAL SPLIT CARD -->
+      <div class="border border-[#E4D1C7] bg-[#FBF7F4]">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-7 p-7 sm:p-11 border-b lg:border-b-0 lg:border-r border-[#E4D1C7] space-y-6">
+            <div class="flex items-center justify-between border-b border-[#E4D1C7] pb-3">
+              <span class="text-[11px] font-mono tracking-[0.2em] text-[#8E5D4C] uppercase">ESPOIR X SOYOON</span>
+              <span class="text-xs font-serif italic text-[#8E5D4C]">20.5 Peach Oolong</span>
+            </div>
+
+            <div>
+              <h3 class="text-2xl sm:text-3xl font-bold text-deepslate">
+                핵심은 '쉬운 완벽함 <span class="font-serif italic font-normal text-[#8E5D4C]">Easy Perfection</span>'
+              </h3>
+              <p class="text-sm text-coolgray leading-relaxed mt-3">
+                “제 쿠션의 목적은 한 가지예요. 공들인 듯한 완성도 있는 피부 표현을 누구나, 편하게! 에스쁘아와 함께 깐깐한 수십 번의 샘플링 과정을 거쳐 사계절 내내 예쁜 피부를 만들어주는 실크 스킨 레이어 쿠션을 개발했죠.”
+              </p>
+            </div>
+
+            <div class="border border-[#E4D1C7] bg-white p-5">
+              <p class="text-xs font-bold text-[#8E5D4C] mb-2">RECOMMENDED FOR 20.5 PEACH OOLONG</p>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-coolgray">
+                <li>01. <strong class="text-deepslate">21호 아이보리보다 반 톤 화사한 표현</strong>을 원하는 고객</li>
+                <li>02. <strong class="text-deepslate">20호 바닐라에서 더욱 쿨한 채도감</strong>을 원하는 고객</li>
+                <li>03. <strong class="text-deepslate">22호 페탈에서 전체적으로 더욱 화사한 톤업</strong>을 원하는 고객</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Clean Editorial Photo Grid -->
+          <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-4 bg-white/60">
+            <div class="flex-1 min-h-[200px] border border-dashed border-[#D1B4A6] bg-[#FBF7F4] flex flex-col items-center justify-center p-5 text-center">
+              <span class="text-xs font-bold text-deepslate">크리에이터 소윤 화보 영역</span>
+              <span class="text-[11px] text-coolgray mt-1">Soyoon × 20.5 Peach Oolong</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="h-28 border border-dashed border-[#D1B4A6] bg-[#FBF7F4] flex items-center justify-center p-3 text-center text-[11px] font-medium text-coolgray">
+                샘플링 비하인드 01
+              </div>
+              <div class="h-28 border border-dashed border-[#D1B4A6] bg-[#FBF7F4] flex items-center justify-center p-3 text-center text-[11px] font-medium text-coolgray">
+                조색 노트 테스트 02
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 5: PRO ARTIST KATE FINISH CUSTOMIZING TIP
+    ========================================================== -->
+    <section id="artist-tip" class="py-20 lg:py-28 px-5 sm:px-8 max-w-7xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-coolsky pb-6 mb-8 gap-4">
+        <div>
+          <span class="text-[11px] font-mono tracking-[0.22em] text-silksky uppercase">05 / Artist &amp; Puff Styling Tip</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight mt-2">
+            프로아티스트 KATE 피니쉬 커스터마이징
+          </h2>
+        </div>
+        <p class="text-sm text-coolgray">
+          원하는 피부 표현을 선택하면 최적의 퍼프와 프렙 조합을 제안합니다.
+        </p>
+      </div>
+
+      <!-- Rectangular 2-Split Mode Selector -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 border border-coolsky bg-white mb-8">
+        <button id="finish-tab-matte" onclick="switchFinishMode('matte')" class="px-6 py-4 text-left border-b sm:border-b-0 sm:border-r border-coolsky bg-deepslate text-white transition">
+          <span class="block text-[10px] font-mono tracking-widest opacity-70">MODE 01</span>
+          <span class="block text-sm sm:text-base font-bold mt-0.5">01. 매끈 실크매트 피니쉬</span>
+        </button>
+        <button id="finish-tab-glow" onclick="switchFinishMode('glow')" class="px-6 py-4 text-left text-coolgray hover:bg-icymist transition">
+          <span class="block text-[10px] font-mono tracking-widest opacity-70">MODE 02</span>
+          <span class="block text-sm sm:text-base font-bold mt-0.5">02. 윤기 레이어링 글로우 피니쉬</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 border border-coolsky bg-white/85">
+        <!-- Dynamic Recommendation Pair -->
+        <div class="lg:col-span-7 p-7 sm:p-10 border-b lg:border-b-0 lg:border-r border-coolsky flex flex-col justify-between">
+          <div>
+            <span id="finishModeCode" class="text-[11px] font-mono uppercase tracking-widest text-silksky">CURATION · SILK MATTE</span>
+            <h3 id="finishModeTitle" class="text-2xl font-bold text-deepslate mt-1.5">
+              탄탄하고 매끈한 실크매트 피니쉬 조합
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-7">
+            <div class="border border-coolsky bg-porcelain p-5">
+              <span class="text-[10px] font-mono text-silksky uppercase">Step 01 · Puff</span>
+              <h4 id="finishPuffName" class="text-base font-bold text-deepslate mt-1.5">실크 스킨 3중 레이어 퍼프</h4>
+              <p id="finishPuffDesc" class="text-xs text-coolgray leading-relaxed mt-2">
+                텍스처의 광감을 컨트롤하고 탄탄하게 메이크업을 다지는 3중 레이어 구조 퍼프.
+              </p>
+            </div>
+            <div class="border border-coolsky bg-porcelain p-5">
+              <span class="text-[10px] font-mono text-silksky uppercase">Step 02 · Prep Pairing</span>
+              <h4 id="finishPrepName" class="text-base font-bold text-deepslate mt-1.5">본딩 프라이머</h4>
+              <p id="finishPrepDesc" class="text-xs text-coolgray leading-relaxed mt-2">
+                더욱 매티파잉하고 흔들림 없는 피부 표현을 원할 때 쿠션 전 단계에 추천합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro Artist KATE Quote Panel -->
+        <div class="lg:col-span-5 bg-deepslate text-white p-7 sm:p-10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-white/15 pb-3">
+              <span class="font-serif italic text-xl text-silksky">ARTIST TIP</span>
+              <span class="text-[11px] font-mono text-white/70">by 프로아티스트 KATE</span>
+            </div>
+            <p id="finishArtistGuide" class="text-sm text-white/90 leading-relaxed mt-6">
+              “퍼프 이외에도 실크 스킨 레이어 쿠션 사용 전 기초제품 또는 프렙제품을 조절하며 최종 피니쉬를 유연하게 조절해 보세요. 더욱 매티파잉한 피부표현은 <strong class="text-silksky">본딩 프라이머</strong>를 추천합니다.”
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="font-semibold">KATE · espoir Pro Makeup Artist</span>
+            <span class="font-mono text-[10px] text-white/50">PRO GUIDE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 6: CUSHION LINE-UP MATRIX (HERO FOCUS FIXED)
+    ========================================================== -->
+    <section id="lineup" class="py-20 lg:py-28 px-5 sm:px-8 max-w-7xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-coolsky pb-6 mb-10 gap-4">
+        <div>
+          <span class="text-[11px] font-mono tracking-[0.22em] text-silksky uppercase">06 / Cushion Line-up Matrix</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-deepslate tracking-tight mt-2">
+            에스쁘아 쿠션 라인업 비교
+          </h2>
+        </div>
+        <p class="text-sm text-coolgray">
+          차트 포인트 또는 하단 비교표 행을 클릭해 스펙을 비교해보세요.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Left: Interactive 4-Quadrant Chart -->
+        <div class="lg:col-span-6 editorial-surface p-6 sm:p-8 flex items-center justify-center">
+          <div class="relative w-full h-[360px] sm:h-[400px]">
+            <!-- Hairline Axes -->
+            <div class="absolute left-1/2 top-6 bottom-6 w-px bg-coolsky"></div>
+            <div class="absolute top-1/2 left-4 right-4 h-px bg-coolsky"></div>
+
+            <!-- Axis Labels -->
+            <span class="absolute top-0 left-1/2 -translate-x-1/2 text-[11px] font-bold text-coolgray">글로우</span>
+            <span class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[11px] font-bold text-coolgray">매트</span>
+            <span class="absolute left-0 top-1/2 -translate-y-1/2 text-[11px] font-bold text-coolgray bg-white pr-2">로우 커버리지</span>
+            <span class="absolute right-0 top-1/2 -translate-y-1/2 text-[11px] font-bold text-coolgray bg-white pl-2">하이 커버리지</span>
+
+            <!-- 1. Be Natural -->
+            <button onclick="selectLineup('natural')" data-dot="natural" class="lineup-dot absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group" style="left: 22%; top: 33%;">
+              <span class="w-4 h-4 border border-deepslate/40 bg-[#E8D7D1] transition group-hover:scale-125"></span>
+              <span class="text-[11px] text-coolgray mt-1 whitespace-nowrap">비내추럴</span>
+            </button>
+
+            <!-- 2. Be Glow Volume -->
+            <button onclick="selectLineup('glow')" data-dot="glow" class="lineup-dot absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group" style="left: 39%; top: 23%;">
+              <span class="w-4 h-4 border border-deepslate/40 bg-[#F6E6DF] transition group-hover:scale-125"></span>
+              <span class="text-[11px] text-coolgray mt-1 whitespace-nowrap">비글로우 볼륨</span>
+            </button>
+
+            <!-- 3. Plump Skin Cover -->
+            <button onclick="selectLineup('plump')" data-dot="plump" class="lineup-dot absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group" style="left: 78%; top: 34%;">
+              <span class="w-4 h-4 border border-deepslate/40 bg-[#D6DDE4] transition group-hover:scale-125"></span>
+              <span class="text-[11px] text-coolgray mt-1 whitespace-nowrap">플럼프 스킨 커버</span>
+            </button>
+
+            <!-- 4. HERO: SILK SKIN LAYER CUSHION (Icy Sky Focus Frame + THIS PRODUCT) -->
+            <button onclick="selectLineup('silk')" data-dot="silk" class="lineup-dot absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center" style="left: 59%; top: 61%;">
+              <span class="px-2 py-0.5 bg-deepslate text-white text-[10px] font-mono tracking-wider mb-1.5">
+                THIS PRODUCT
+              </span>
+              <span class="p-1.5 border border-silksky bg-icymist shadow-sm">
+                <span class="block w-5 h-5 border border-deepslate bg-white"></span>
+              </span>
+              <span class="text-xs font-bold text-deepslate mt-1.5 bg-icymist border border-coolsky px-2 py-0.5 whitespace-nowrap">
+                실크 스킨 레이어 쿠션
+              </span>
+            </button>
+
+            <!-- 5. Be Velvet Cover (Subdued neutral tone) -->
+            <button onclick="selectLineup('velvet')" data-dot="velvet" class="lineup-dot absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group" style="left: 80%; top: 77%;">
+              <span class="w-4 h-4 border border-deepslate/40 bg-[#B65B5B] opacity-80 transition group-hover:scale-125"></span>
+              <span class="text-[11px] text-coolgray mt-1 whitespace-nowrap">비벨벳 커버</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: 5-Product Comparison Table -->
+        <div class="lg:col-span-6 editorial-surface overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-coolsky bg-porcelain text-[11px] font-mono uppercase text-coolgray">
+                <th class="py-3.5 px-4">Product</th>
+                <th class="py-3.5 px-4">Key Point</th>
+                <th class="py-3.5 px-4 text-right">Finish</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-coolsky">
+              <tr data-row="silk" onclick="selectLineup('silk')" class="lineup-row cursor-pointer bg-icymist border-l-2 border-l-deepslate transition">
+                <td class="py-4 px-4 font-bold text-deepslate">
+                  실크 스킨 레이어 쿠션
+                  <span class="block text-[10px] font-mono text-silksky mt-0.5">SELECTED · THIS PRODUCT</span>
+                </td>
+                <td class="py-4 px-4 text-deepslate font-medium">통기성 평가시험 완료<br />결커버 실크 쿠션</td>
+                <td class="py-4 px-4 text-right font-bold text-deepslate">세미 매트</td>
+              </tr>
+              <tr data-row="plump" onclick="selectLineup('plump')" class="lineup-row cursor-pointer hover:bg-porcelain transition">
+                <td class="py-4 px-4 font-semibold text-coolgray">플럼프 스킨 커버</td>
+                <td class="py-4 px-4 text-coolgray">3주 탄력 개선 · 고커버 리프팅</td>
+                <td class="py-4 px-4 text-right text-coolgray">세미 글로우</td>
+              </tr>
+              <tr data-row="velvet" onclick="selectLineup('velvet')" class="lineup-row cursor-pointer hover:bg-porcelain transition">
+                <td class="py-4 px-4 font-semibold text-coolgray">비벨벳 커버</td>
+                <td class="py-4 px-4 text-coolgray">100시간 지속 · 파워 커버</td>
+                <td class="py-4 px-4 text-right text-coolgray">매트</td>
+              </tr>
+              <tr data-row="glow" onclick="selectLineup('glow')" class="lineup-row cursor-pointer hover:bg-porcelain transition">
+                <td class="py-4 px-4 font-semibold text-coolgray">비글로우 볼륨</td>
+                <td class="py-4 px-4 text-coolgray">24시간 안티다크닝 · 볼륨 광채</td>
+                <td class="py-4 px-4 text-right text-coolgray">글로우</td>
+              </tr>
+              <tr data-row="natural" onclick="selectLineup('natural')" class="lineup-row cursor-pointer hover:bg-porcelain transition">
+                <td class="py-4 px-4 font-semibold text-coolgray">비내추럴</td>
+                <td class="py-4 px-4 text-coolgray">타고난 듯 매끈한 반질결광</td>
+                <td class="py-4 px-4 text-right text-coolgray">세미 글로우</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECTION 7: 1px ACCORDION, CLOSING CTA & MINIMAL FOOTER
+    ========================================================== -->
+    <section class="py-16 px-5 sm:px-8 max-w-4xl mx-auto reveal">
+      <div class="border-t border-b border-coolsky divide-y divide-coolsky bg-white/80">
+        <!-- Accordion 1 -->
+        <div class="accordion-item">
+          <button onclick="toggleAccordion(this)" class="w-full py-5 px-4 flex items-center justify-between text-left hover:bg-porcelain transition">
+            <span class="text-sm font-bold text-deepslate">제품상세</span>
+            <span class="accordion-plus text-lg font-light text-deepslate transition-transform duration-300">+</span>
+          </button>
+          <div class="accordion-body px-4">
+            <div class="pb-5 text-xs sm:text-sm text-coolgray space-y-1.5 leading-relaxed">
+              <p><strong class="text-deepslate">제품명:</strong> 에스쁘아 실크 스킨 레이어 쿠션 SPF42 PA++</p>
+              <p><strong class="text-deepslate">용량 및 구성:</strong> 13g × 2ea (본품 + 리필) / 7 Colors</p>
+              <p><strong class="text-deepslate">제조업자 및 책임판매업자:</strong> (주)아모레퍼시픽 / (주)에스쁘아</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 2 -->
+        <div class="accordion-item">
+          <button onclick="toggleAccordion(this)" class="w-full py-5 px-4 flex items-center justify-between text-left hover:bg-porcelain transition">
+            <span class="text-sm font-bold text-deepslate">전성분</span>
+            <span class="accordion-plus text-lg font-light text-deepslate transition-transform duration-300">+</span>
+          </button>
+          <div class="accordion-body px-4">
+            <div class="pb-5 text-xs sm:text-sm text-coolgray space-y-1.5 leading-relaxed">
+              <p><strong class="text-deepslate">핵심 보습 성분:</strong> NMN, DUAL PDRN(Lacto PDRN, BLUE PDRN), 저분자 히알루론산</p>
+              <p><strong class="text-deepslate">9가지 성분 FREE:</strong> 동물성원료, 타르색소, 폴리아크릴아마이드, 이미다졸리디닐우레아, 트라이에탄올아민, 탤크, 벤잘코늄클로라이드, 벤제토늄클로라이드, 아이오도프로피닐부틸카바메이트</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 3 -->
+        <div class="accordion-item">
+          <button onclick="toggleAccordion(this)" class="w-full py-5 px-4 flex items-center justify-between text-left hover:bg-porcelain transition">
+            <span class="text-sm font-bold text-deepslate">FAQ</span>
+            <span class="accordion-plus text-lg font-light text-deepslate transition-transform duration-300">+</span>
+          </button>
+          <div class="accordion-body px-4">
+            <div class="pb-5 text-xs sm:text-sm text-coolgray space-y-3 leading-relaxed">
+              <div>
+                <p class="font-semibold text-deepslate">Q. 기존 에스쁘아 쿠션 용기와 리필 호환이 가능한가요?</p>
+                <p>A. 네, 기존 비벨벳 커버 쿠션 및 비글로우 볼륨 쿠션 용기와 리필 호환이 가능합니다.</p>
+              </div>
+              <div>
+                <p class="font-semibold text-deepslate">Q. 20.5 피치우롱은 어떤 피부톤에 잘 맞나요?</p>
+                <p>A. 21호 아이보리보다 반 톤 화사한 표현, 또는 20호 바닐라보다 쿨한 채도감을 원하시는 분께 추천합니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Closing CTA Block -->
+      <div class="mt-14 border border-coolsky bg-icymist/70 p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div>
+          <p class="font-serif italic text-2xl text-deepslate">Weightless Icy Silk Layer</p>
+          <p class="text-xs sm:text-sm text-coolgray mt-1">실크 스킨 레이어 쿠션 SPF42 PA++ · ₩ 40,000</p>
+        </div>
+        <button onclick="openBuyModal()" class="w-full sm:w-auto px-10 py-3.5 bg-deepslate text-white text-xs font-bold tracking-[0.2em] uppercase hover:bg-silksky hover:text-deepslate transition">
+          BUY NOW
+        </button>
+      </div>
+    </section>
+
+    <!-- Minimal Editorial Footer -->
+    <footer class="border-t border-coolsky bg-white/80 py-10 pb-24 px-5 sm:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-subtlegray">
+        <div class="flex items-center gap-3">
+          <span class="text-base font-bold text-deepslate tracking-tight">espoir</span>
+          <span>Silk Skin Layer Cushion SPF42 PA++</span>
+        </div>
+        <p class="font-mono text-[11px]">UI/UX Website Renewal Prototype · Editorial Icy Silk Edition</p>
+      </div>
+    </footer>
+
+  </div>
+
+
+  <!-- =========================================================
+       FULL-WIDTH RECTANGULAR STICKY BUY BAR (NO PILL)
+  ========================================================== -->
+  <div id="stickyBuyBar" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-deepslate/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="stickyShadeSquare" class="w-5 h-5 border border-black/15 shrink-0" style="background-color:#F0CEBD;"></span>
+        <div class="hidden sm:block truncate">
+          <p class="text-xs font-bold text-deepslate truncate">실크 스킨 레이어 쿠션 SPF42 PA++</p>
+          <p class="text-[11px] font-mono text-coolgray">₩ 40,000</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="stickyShadeSelect" onchange="selectShade(this.value)" class="h-10 px-3 text-xs font-semibold text-deepslate bg-porcelain border border-coolsky rounded-none focus:outline-none focus:border-deepslate">
+          <!-- Populated via JS -->
+        </select>
+        <button onclick="openBuyModal()" class="h-10 px-6 bg-deepslate text-white text-xs font-bold tracking-widest uppercase hover:bg-silksky hover:text-deepslate transition shrink-0">
+          BUY NOW
+        </button>
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="h-10 px-3 border border-coolsky text-xs font-mono text-coolgray hover:border-deepslate hover:text-deepslate transition shrink-0" aria-label="맨 위로">
+          TOP ↑
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       RECTANGULAR OFFICIAL STORE CHECKOUT MODAL
+  ========================================================== -->
+  <div id="buyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-deepslate/45 backdrop-blur-xs p-5">
+    <div class="bg-white border border-deepslate max-w-md w-full p-7 relative">
+      <button onclick="closeBuyModal()" class="absolute top-4 right-5 text-coolgray hover:text-deepslate text-2xl leading-none" aria-label="닫기">&times;</button>
+      <span class="text-[10px] font-mono tracking-widest text-silksky uppercase">Official Store Checkout</span>
+      <h3 class="text-lg font-bold text-deepslate mt-1">공식 구매처 이동 안내</h3>
+      <p class="text-xs text-coolgray mt-2 leading-relaxed">
+        선택하신 쉐이드로 에스쁘아 공식 구매 페이지에 연결됩니다.
+      </p>
+
+      <div class="my-5 p-4 border border-coolsky bg-porcelain flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span id="modalShadeSquare" class="w-6 h-6 border border-black/15" style="background-color:#F0CEBD;"></span>
+          <div>
+            <p class="text-xs font-bold text-deepslate">실크 스킨 레이어 쿠션 SPF42 PA++</p>
+            <p id="modalShadeName" class="text-xs text-silksky font-semibold mt-0.5">20.5 피치우롱</p>
+          </div>
+        </div>
+        <span class="text-sm font-bold text-deepslate">₩ 40,000</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeBuyModal()" class="py-3 border border-coolsky text-xs font-semibold text-coolgray hover:border-deepslate hover:text-deepslate transition">
+          닫기
+        </button>
+        <button onclick="closeBuyModal()" class="py-3 bg-deepslate text-white text-xs font-bold tracking-wider uppercase hover:bg-silksky hover:text-deepslate transition">
+          구매처 이동
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       JAVASCRIPT: INTERACTIONS & FLOWING SILK CANVAS
+  ========================================================== -->
+  <script>
+    const SHADES = [
+      { id: '13', name: '13 포슬린', eng: 'PORCELAIN', hex: '#F5DFD2', light: '#FBF0E9', dark: '#E7C9B8', tone: '화사한 쿨 핑크 아이보리', desc: '맑고 화사하게 밝혀주는 밝은 13호 포슬린 쉐이드.', rec: '13호 추천' },
+      { id: '20', name: '20 바닐라', eng: 'VANILLA', hex: '#F2D5BE', light: '#FAE9DB', dark: '#E2BEA3', tone: '맑은 뉴트럴 바닐라', desc: '자연스럽고 깨끗한 밝은 20호 바닐라 쉐이드.', rec: '20호 추천' },
+      { id: '20.5', name: '20.5 피치우롱', eng: 'PEACH OOLONG', hex: '#F0CEBD', light: '#F8E3D8', dark: '#DFB6A2', tone: '밀키 핑크 베이지 (에스쁘아 × 소윤)', desc: '은은한 피치 빛에 우롱티 섞은 듯, 맑지만 과하지 않은 밀키 핑크 베이지.', rec: '20.5호 · 21호보다 반 톤 화사한 표현' },
+      { id: '21', name: '21 아이보리', eng: 'IVORY', hex: '#EBC9AF', light: '#F6E0CE', dark: '#D9B193', tone: '정석 뉴트럴 아이보리', desc: '누구에게나 자연스럽게 어우러지는 스탠다드 21호 아이보리.', rec: '21호 추천' },
+      { id: '22', name: '22 페탈', eng: 'PETAL', hex: '#E6BFA8', light: '#F3D8C8', dark: '#D3A68D', tone: '차분한 핑크 베이지', desc: '자연스러운 혈색을 더해주는 차분한 22호 핑크 베이지.', rec: '22호 추천' },
+      { id: '23', name: '23 베이지', eng: 'BEIGE', hex: '#DFB393', light: '#EFCFBA', dark: '#C99A77', tone: '건강한 뉴트럴 베이지', desc: '차분하고 자연스럽게 정돈되는 23호 베이지 쉐이드.', rec: '23호 추천' },
+      { id: '25', name: '25 탠', eng: 'TAN', hex: '#CFA07C', light: '#E3C0A5', dark: '#B88660', tone: '깊이 있는 웜 탠 베이지', desc: '건강하고 세련된 무드를 완성하는 25호 탠 쉐이드.', rec: '25호 추천' },
+    ];
+
+    let currentShadeId = '20.5';
+
+    // 1. Initialize All Shade UIs
+    function initShades() {
+      const heroChips = document.getElementById('heroColorChips');
+      const finderTabs = document.getElementById('colorFinderTabs');
+      const stickySelect = document.getElementById('stickyShadeSelect');
+
+      heroChips.innerHTML = '';
+      finderTabs.innerHTML = '';
+      stickySelect.innerHTML = '';
+
+      SHADES.forEach((shade) => {
+        // Rectangular Color Chip in Hero Buy Box
+        const chip = document.createElement('button');
+        chip.className = 'color-chip-rect h-10 focus:outline-none';
+        chip.dataset.shade = shade.id;
+        chip.title = shade.name;
+        chip.onclick = () => selectShade(shade.id);
+        chip.innerHTML = `<span class="block w-full h-full border border-black/10" style="background-color:${shade.hex}"></span>`;
+        heroChips.appendChild(chip);
+
+        // Rectangular Tab in Section 4 Color Finder
+        const tab = document.createElement('button');
+        tab.className = 'finder-tab p-3 border-r border-b border-coolsky text-left flex items-center gap-2 transition';
+        tab.dataset.shade = shade.id;
+        tab.onclick = () => selectShade(shade.id);
+        tab.innerHTML = `<span class="w-3.5 h-3.5 border border-black/15 shrink-0" style="background-color:${shade.hex}"></span><span class="text-xs font-semibold truncate">${shade.name}</span>`;
+        finderTabs.appendChild(tab);
+
+        // Option in Sticky Bar Dropdown
+        const opt = document.createElement('option');
+        opt.value = shade.id;
+        opt.textContent = shade.name;
+        stickySelect.appendChild(opt);
+      });
+
+      selectShade(currentShadeId);
+    }
+
+    // 2. Sync Selected Shade Across Page
+    function selectShade(id) {
+      currentShadeId = id;
+      const shade = SHADES.find((s) => s.id === id) || SHADES[2];
+
+      document.querySelectorAll('.color-chip-rect').forEach((el) => {
+        el.classList.toggle('active', el.dataset.shade === id);
+      });
+
+      document.querySelectorAll('.finder-tab').forEach((el) => {
+        const isActive = el.dataset.shade === id;
+        el.className = isActive
+          ? 'finder-tab p-3 border-r border-b border-coolsky text-left flex items-center gap-2 bg-deepslate text-white transition'
+          : 'finder-tab p-3 border-r border-b border-coolsky text-left flex items-center gap-2 bg-white text-coolgray hover:bg-porcelain transition';
+      });
+
+      // Buy Box
+      document.getElementById('buyBoxSelectedName').textContent = shade.name;
+      document.getElementById('buyBoxSwatchSquare').style.backgroundColor = shade.hex;
+      document.getElementById('buyBoxGuideText').textContent = `${shade.tone} · ${shade.rec}`;
+
+      // Hero Swatch Preview
+      document.getElementById('heroSwatchCode').textContent = `${shade.id} ${shade.eng}`;
+      document.getElementById('heroSwatchName').textContent = `${shade.name} (${shade.eng})`;
+      document.getElementById('heroSwatchDesc').textContent = shade.desc;
+      document.getElementById('heroSwatchRec').textContent = shade.rec;
+      document.getElementById('smearStop1').setAttribute('stop-color', shade.light);
+      document.getElementById('smearStop2').setAttribute('stop-color', shade.hex);
+      document.getElementById('smearStop3').setAttribute('stop-color', shade.dark);
+
+      // Section 4 Finder
+      document.querySelectorAll('.sim-swatch').forEach((el) => {
+        el.style.backgroundColor = shade.hex;
+      });
+      document.getElementById('finderSwatchSquare').style.backgroundColor = shade.hex;
+      document.getElementById('finderShadeTitle').textContent = shade.name;
+      document.getElementById('finderShadeTone').textContent = shade.tone;
+      document.getElementById('finderShadeDesc').textContent = shade.desc;
+      document.getElementById('finderShadeRec').textContent = shade.rec;
+
+      // Sticky Bar & Modal
+      document.getElementById('stickyShadeSquare').style.backgroundColor = shade.hex;
+      document.getElementById('stickyShadeSelect').value = shade.id;
+      document.getElementById('modalShadeSquare').style.backgroundColor = shade.hex;
+      document.getElementById('modalShadeName').textContent = shade.name;
+    }
+
+    // 3. Hero Underline Tabs
+    function switchHeroTab(tabKey) {
+      ['3d', 'swatch', 'mood'].forEach((key) => {
+        document.getElementById(`hero-panel-${key}`).classList.toggle('hidden', key !== tabKey);
+        document.getElementById(`hero-tab-${key}`).classList.toggle('active', key === tabKey);
+      });
+    }
+
+    // 4. Section 2 Dimension Guide Overlay Toggle
+    let dimGuideVisible = true;
+    function toggleDimGuide() {
+      dimGuideVisible = !dimGuideVisible;
+      const overlay = document.getElementById('dimGuideOverlay');
+      const btn = document.getElementById('dimGuideToggle');
+      overlay.style.opacity = dimGuideVisible ? '1' : '0';
+      btn.textContent = dimGuideVisible ? '치수선 가이드: ON' : '치수선 가이드: OFF';
+    }
+
+    // 5. Section 3 Tech Index Tabs
+    function switchTechTab(num) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`tech-panel-${n}`).classList.toggle('hidden', n !== num);
+        const btn = document.getElementById(`tech-tab-${n}`);
+        const borderClass = n < 3 ? 'border-b sm:border-b-0 sm:border-r border-coolsky' : '';
+        btn.className = n === num
+          ? `tech-tab-btn px-6 py-4 text-left ${borderClass} bg-deepslate text-white transition`
+          : `tech-tab-btn px-6 py-4 text-left ${borderClass} text-coolgray hover:bg-icymist transition`;
+      });
+    }
+
+    // 6. Before / After Drag Slider
+    function initBeforeAfterSlider() {
+      const container = document.getElementById('baContainer');
+      const beforeEl = document.getElementById('baBefore');
+      const handleEl = document.getElementById('baHandle');
+      let dragging = false;
+
+      const move = (clientX) => {
+        const rect = container.getBoundingClientRect();
+        let pct = ((clientX - rect.left) / rect.width) * 100;
+        pct = Math.max(6, Math.min(94, pct));
+        beforeEl.style.width = `${pct}%`;
+        handleEl.style.left = `${pct}%`;
+      };
+
+      container.addEventListener('mousedown', (e) => { dragging = true; move(e.clientX); });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      window.addEventListener('mousemove', (e) => { if (dragging) move(e.clientX); });
+
+      container.addEventListener('touchstart', (e) => { dragging = true; move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchend', () => { dragging = false; });
+      window.addEventListener('touchmove', (e) => { if (dragging) move(e.touches[0].clientX); }, { passive: true });
+    }
+
+    // 7. TONE LOCK Slide Rail Switch & 3-Stage Simulation
+    let toneLockOn = true;
+    function toggleToneLock() {
+      toneLockOn = !toneLockOn;
+      const rail = document.getElementById('toneLockRail');
+      const offLabel = document.getElementById('railLabelOff');
+      const onLabel = document.getElementById('railLabelOn');
+      const badge = document.getElementById('toneLockStatusBadge');
+      const box8 = document.getElementById('toneBox8');
+      const box24 = document.getElementById('toneBox24');
+      const desc8 = document.getElementById('toneDesc8');
+      const desc24 = document.getElementById('toneDesc24');
+
+      rail.classList.toggle('is-on', toneLockOn);
+      rail.setAttribute('aria-pressed', String(toneLockOn));
+
+      if (toneLockOn) {
+        offLabel.className = 'relative z-10 w-1/2 text-center text-xs font-mono font-semibold text-coolgray transition';
+        onLabel.className = 'relative z-10 w-1/2 text-center text-xs font-mono font-bold text-white transition';
+        badge.textContent = 'TONE LOCK™ ACTIVE · 다크닝 차단';
+        box8.style.backgroundColor = '#F1D5C4';
+        box24.style.backgroundColor = '#EFD2C0';
+        desc8.textContent = '화사함 그대로 유지';
+        desc24.textContent = '안티다크닝 시험 완료';
+      } else {
+        offLabel.className = 'relative z-10 w-1/2 text-center text-xs font-mono font-bold text-white transition';
+        onLabel.className = 'relative z-10 w-1/2 text-center text-xs font-mono font-semibold text-coolgray transition';
+        badge.textContent = 'TONE LOCK™ OFF · 일반 쿠션 비교';
+        box8.style.backgroundColor = '#DFBFA9';
+        box24.style.backgroundColor = '#CFA990';
+        desc8.textContent = '유분·산화로 톤 다운';
+        desc24.textContent = '칙칙한 다크닝 발생';
+      }
+    }
+
+    // 8. Section 5 Artist Finish Mode Switcher
+    const FINISH_DATA = {
+      matte: {
+        code: 'CURATION · SILK MATTE',
+        title: '탄탄하고 매끈한 실크매트 피니쉬 조합',
+        puffName: '실크 스킨 3중 레이어 퍼프',
+        puffDesc: '텍스처의 광감을 컨트롤하고 탄탄하게 메이크업을 다지는 3중 레이어 구조 퍼프.',
+        prepName: '본딩 프라이머',
+        prepDesc: '더욱 매티파잉하고 흔들림 없는 피부 표현을 원할 때 쿠션 전 단계에 추천합니다.',
+        guide: '“퍼프 이외에도 실크 스킨 레이어 쿠션 사용 전 기초제품 또는 프렙제품을 조절하며 최종 피니쉬를 유연하게 조절해 보세요. 더욱 매티파잉한 피부표현은 <strong class="text-silksky">본딩 프라이머</strong>를 추천합니다.”',
+      },
+      glow: {
+        code: 'CURATION · GLOW LAYERING',
+        title: '윤기를 레이어링한 글로우 피니쉬 조합',
+        puffName: '비글로우 퍼프 호환',
+        puffDesc: '기존 비글로우 퍼프와 함께 사용하여 윤기를 레이어링한 듯 은은한 광감을 더합니다.',
+        prepName: '워터 스플래시 선크림 세라마이드',
+        prepDesc: '피부 속부터 맑고 촉촉한 광감을 살리고 싶을 때 쿠션 전 단계에 추천합니다.',
+        guide: '“퍼프 이외에도 실크 스킨 레이어 쿠션 사용 전 기초제품 또는 프렙제품을 조절하며 최종 피니쉬를 유연하게 조절해 보세요. 광감을 더욱 살리고 싶다면 <strong class="text-silksky">워터 스플래시 선크림 세라마이드</strong>를 추천합니다.”',
+      },
+    };
+
+    function switchFinishMode(mode) {
+      const d = FINISH_DATA[mode];
+      document.getElementById('finishModeCode').textContent = d.code;
+      document.getElementById('finishModeTitle').textContent = d.title;
+      document.getElementById('finishPuffName').textContent = d.puffName;
+      document.getElementById('finishPuffDesc').textContent = d.puffDesc;
+      document.getElementById('finishPrepName').textContent = d.prepName;
+      document.getElementById('finishPrepDesc').textContent = d.prepDesc;
+      document.getElementById('finishArtistGuide').innerHTML = d.guide;
+
+      const tMatte = document.getElementById('finish-tab-matte');
+      const tGlow = document.getElementById('finish-tab-glow');
+      if (mode === 'matte') {
+        tMatte.className = 'px-6 py-4 text-left border-b sm:border-b-0 sm:border-r border-coolsky bg-deepslate text-white transition';
+        tGlow.className = 'px-6 py-4 text-left text-coolgray hover:bg-icymist transition';
+      } else {
+        tGlow.className = 'px-6 py-4 text-left bg-deepslate text-white transition';
+        tMatte.className = 'px-6 py-4 text-left border-b sm:border-b-0 sm:border-r border-coolsky text-coolgray hover:bg-icymist transition';
+      }
+    }
+
+    // 9. Section 6 Line-up Matrix Sync
+    function selectLineup(key) {
+      document.querySelectorAll('.lineup-row').forEach((row) => {
+        const isTarget = row.dataset.row === key;
+        const isHero = row.dataset.row === 'silk';
+        row.classList.remove('bg-icymist', 'border-l-2', 'border-l-deepslate', 'bg-porcelain');
+        if (isTarget) {
+          row.classList.add('bg-icymist', 'border-l-2', 'border-l-deepslate');
+        } else if (isHero) {
+          row.classList.add('bg-porcelain');
+        }
+      });
+    }
+
+    // 10. Accordion & Modal
+    function toggleAccordion(btn) {
+      btn.closest('.accordion-item').classList.toggle('open');
+    }
+    function openBuyModal() {
+      const m = document.getElementById('buyModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeBuyModal() {
+      const m = document.getElementById('buyModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // 11. Flowing Silk Canvas Animation
+    function initSilkCanvas() {
+      const canvas = document.getElementById('silkCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, t = 0;
+
+      const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      window.addEventListener('resize', resize);
+      resize();
+
+      const waves = [
+        { y: 0.22, amp: 44, freq: 0.0020, speed: 0.0055, color: 'rgba(220, 234, 246, 0.36)', thick: 115 },
+        { y: 0.54, amp: 56, freq: 0.0017, speed: 0.0042, color: 'rgba(255, 255, 255, 0.62)', thick: 130 },
+        { y: 0.80, amp: 38, freq: 0.0024, speed: 0.0050, color: 'rgba(137, 176, 208, 0.18)', thick: 90 },
+      ];
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        t += 1;
+
+        waves.forEach((v, i) => {
+          ctx.beginPath();
+          const base = h * v.y;
+          ctx.moveTo(0, base);
+          for (let x = 0; x <= w; x += 24) {
+            const y = base + Math.sin(x * v.freq + t * v.speed + i * 1.5) * v.amp
+                           + Math.cos(x * v.freq * 0.5 - t * v.speed * 0.7) * (v.amp * 0.4);
+            ctx.lineTo(x, y);
+          }
+          for (let x = w; x >= 0; x -= 24) {
+            const y = base + v.thick + Math.sin(x * v.freq + t * v.speed + i * 1.5 + 0.45) * (v.amp * 0.85);
+            ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = v.color;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // 12. Scroll Reveal & Sticky Bar
+    function initScroll() {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      const bar = document.getElementById('stickyBuyBar');
+      window.addEventListener('scroll', () => {
+        bar.classList.toggle('show', window.scrollY > 520);
+      });
+    }
+
+    window.onload = function () {
+      initShades();
+      initBeforeAfterSlider();
+      initSilkCanvas();
+      initScroll();
+    };
+  </script>
+</body>
+</html>
