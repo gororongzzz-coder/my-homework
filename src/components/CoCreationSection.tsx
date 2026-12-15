@@ -10,7 +10,7 @@ export default function CoCreationSection() {
             <div className="max-w-md mx-auto lg:max-w-none bg-white p-2.5 sm:p-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-white/20">
               <div className="aspect-[448/568] overflow-hidden bg-icymist">
                 <img
-                  src="/assets/collab/soyoon_framed.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/collab/soyoon_framed.jpg`}
                   alt="에스쁘아 × 소윤 실크 스킨 레이어 쿠션 공동 개발 화보"
                   className="w-full h-full object-cover object-top block select-none"
                 />

@@ -64,8 +64,8 @@ export default function MySilkMatchSection({
   const finishInfo = FINISH_MODES[recipe.recommendedFinish];
   const puffImg =
     recipe.recommendedFinish === 'matte'
-      ? '/assets/puffs/silk_puff.png'
-      : '/assets/puffs/beglow_puff.png';
+      ? `${import.meta.env.BASE_URL}assets/puffs/silk_puff.png`
+      : `${import.meta.env.BASE_URL}assets/puffs/beglow_puff.png`;
 
   const isApplied = selectedShade.id === matchedShade.id;
 

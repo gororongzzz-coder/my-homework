@@ -252,7 +252,7 @@ export const LINEUP_PRODUCTS: LineupProduct[] = [
     needTag: '통기·결커버',
     pos: { left: '58%', top: '60%' },
     dotColor: '#FFFFFF',
-    imageUrl: '/assets/lineup/silk.png',
+    imageUrl: `${import.meta.env.BASE_URL}assets/lineup/silk.png`,
     isHero: true,
   },
   {
@@ -264,7 +264,7 @@ export const LINEUP_PRODUCTS: LineupProduct[] = [
     needTag: '탄력·리프팅',
     pos: { left: '78%', top: '33%' },
     dotColor: '#D6DDE4',
-    imageUrl: '/assets/lineup/plump.png',
+    imageUrl: `${import.meta.env.BASE_URL}assets/lineup/plump.png`,
   },
   {
     key: 'velvet',
@@ -275,7 +275,7 @@ export const LINEUP_PRODUCTS: LineupProduct[] = [
     needTag: '초고커버·매트',
     pos: { left: '79%', top: '76%' },
     dotColor: '#B65B5B',
-    imageUrl: '/assets/lineup/velvet.png',
+    imageUrl: `${import.meta.env.BASE_URL}assets/lineup/velvet.png`,
   },
   {
     key: 'glow',
@@ -286,7 +286,7 @@ export const LINEUP_PRODUCTS: LineupProduct[] = [
     needTag: '볼륨 광채',
     pos: { left: '40%', top: '21%' },
     dotColor: '#F6E6DF',
-    imageUrl: '/assets/lineup/glow.png',
+    imageUrl: `${import.meta.env.BASE_URL}assets/lineup/glow.png`,
   },
   {
     key: 'natural',
@@ -297,6 +297,6 @@ export const LINEUP_PRODUCTS: LineupProduct[] = [
     needTag: '내추럴 결광',
     pos: { left: '20%', top: '35%' },
     dotColor: '#E8D7D1',
-    imageUrl: '/assets/lineup/natural.png',
+    imageUrl: `${import.meta.env.BASE_URL}assets/lineup/natural.png`,
   },
 ];

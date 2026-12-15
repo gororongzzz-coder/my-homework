@@ -156,7 +156,7 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
             <div className="flex flex-col flex-1 bg-[#EAECEF]">
               <div className="relative flex-1 flex items-center justify-center overflow-hidden">
                 <img
-                  src="/assets/color/arm_swatches.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/color/arm_swatches.jpg`}
                   alt="13호, 21호, 23호 피부톤별 7가지 실크 스킨 레이어 쿠션 팔목 발색 비교"
                   className="w-full h-full max-h-[340px] object-contain block"
                 />
@@ -174,7 +174,7 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
               <div className="bg-white flex flex-col">
                 <div className="flex-1 overflow-hidden bg-porcelain">
                   <img
-                    src="/assets/color/face_swatches_left.jpg"
+                    src={`${import.meta.env.BASE_URL}assets/color/face_swatches_left.jpg`}
                     alt="13 포슬린, 20 바닐라, 20.5 피치우롱 얼굴 발색 컷"
                     className="w-full h-full max-h-[320px] object-cover object-center block"
                   />
@@ -186,7 +186,7 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
               <div className="bg-white flex flex-col">
                 <div className="flex-1 overflow-hidden bg-porcelain">
                   <img
-                    src="/assets/color/face_swatches_right.jpg"
+                    src={`${import.meta.env.BASE_URL}assets/color/face_swatches_right.jpg`}
                     alt="21 아이보리, 22 페탈, 23 베이지, 25 탠 얼굴 발색 컷"
                     className="w-full h-full max-h-[320px] object-cover object-center block"
                   />
@@ -239,7 +239,7 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
         <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
           <div className="md:col-span-4 lg:col-span-3 relative bg-porcelain border-b md:border-b-0 md:border-r border-coolsky overflow-hidden min-h-[170px] sm:min-h-[200px]">
             <img
-              src="/assets/color/peach_oolong_smear.jpg"
+              src={`${import.meta.env.BASE_URL}assets/color/peach_oolong_smear.jpg`}
               alt="20.5 피치우롱 제형 스와치"
               className="w-full h-full object-cover object-center"
             />

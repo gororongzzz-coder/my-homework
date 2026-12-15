@@ -199,7 +199,7 @@ export default function DetailsAndFooter({ onOpenBuyModal }: DetailsAndFooterPro
                 </div>
                 <div className="flex items-start gap-3">
                   <img
-                    src="/src/assets/images/espoir_cushion_hero_composite_1797260303963.jpg"
+                    src={`${import.meta.env.BASE_URL}src/assets/images/espoir_cushion_hero_composite_1797260303963.jpg`}
                     alt="AI 생성 메인 히어로 제품 연출 이미지"
                     className="w-14 h-14 object-cover border border-coolsky shrink-0"
                   />

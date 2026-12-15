@@ -24,7 +24,7 @@ export default function HeroSection({
           <div className="relative aspect-square bg-icymist border border-coolsky overflow-hidden">
             {!imgError ? (
               <img
-                src="/src/assets/images/espoir_cushion_hero_composite_1797260303963.jpg"
+                src={`${import.meta.env.BASE_URL}src/assets/images/espoir_cushion_hero_composite_1797260303963.jpg`}
                 alt="에스쁘아 실크 스킨 레이어 쿠션 SPF42 PA++"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}

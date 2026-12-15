@@ -238,7 +238,7 @@ export default function TechSection() {
               {/* AFTER: Real Skin Cropped Photo */}
               <div className="absolute inset-0">
                 <img
-                  src="/assets/tech/pore_after.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/tech/pore_after.jpg`}
                   alt="실크 스킨 레이어 쿠션 도포 후 모공·결 커버 피부 표현"
                   draggable={false}
                   className="w-full h-full object-cover object-center select-none pointer-events-none"
@@ -254,7 +254,7 @@ export default function TechSection() {
                 style={{ clipPath: `inset(0 ${100 - sliderPct}% 0 0)` }}
               >
                 <img
-                  src="/assets/tech/pore_before.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/tech/pore_before.jpg`}
                   alt="쿠션 도포 전 모공과 피부결 상태"
                   draggable={false}
                   className="w-full h-full object-cover object-center select-none pointer-events-none"
@@ -563,7 +563,7 @@ export default function TechSection() {
             <div className="border border-coolsky bg-white p-2.5 sm:p-3">
               <div className="relative aspect-[640/394] bg-icymist overflow-hidden">
                 <video
-                  src="/assets/tech/waterproof_hand.mp4"
+                  src={`${import.meta.env.BASE_URL}assets/tech/waterproof_hand.mp4`}
                   autoPlay
                   loop
                   muted
