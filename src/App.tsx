@@ -3,6 +3,7 @@ import ArtistTipSection from './components/ArtistTipSection';
 import BuyModal from './components/BuyModal';
 import CoCreationSection from './components/CoCreationSection';
 import ColorSection from './components/ColorSection';
+import CursorMist from './components/CursorMist';
 import DesignSection from './components/DesignSection';
 import DetailsAndFooter from './components/DetailsAndFooter';
 import Header from './components/Header';
@@ -37,6 +38,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-porcelain text-deepslate relative">
       <SilkCanvas />
+      <CursorMist shadeHex={selectedShade.hex} />
 
       <div className="relative z-10">
         <Header onOpenBuyModal={() => setBuyModalOpen(true)} />
