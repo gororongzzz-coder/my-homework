@@ -60,8 +60,8 @@ function createContactShadowTexture(): THREE.CanvasTexture {
       size / 2,
       size * 0.48,
     );
-    grad.addColorStop(0, 'rgba(24, 32, 40, 0.24)');
-    grad.addColorStop(0.5, 'rgba(24, 32, 40, 0.1)');
+    grad.addColorStop(0, 'rgba(24, 32, 40, 0.36)');
+    grad.addColorStop(0.5, 'rgba(24, 32, 40, 0.14)');
     grad.addColorStop(1, 'rgba(24, 32, 40, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -168,7 +168,7 @@ export default function GlbCushionViewer({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 0.82;
     renderer.shadowMap.enabled = false;
     renderer.setPixelRatio(idleDpr);
     renderer.setSize(width, height);
@@ -184,7 +184,7 @@ export default function GlbCushionViewer({
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.38;
     roomEnv.dispose();
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 100);
@@ -202,20 +202,20 @@ export default function GlbCushionViewer({
     controls.update();
     controlsRef.current = controls;
 
-    // Studio three-point lighting suited for porcelain & satin cosmetic compact
-    const hemiLight = new THREE.HemisphereLight(0xf6faff, 0xc7d7e6, 0.7);
+    // Sculpted high-contrast studio lighting for light/pastel cosmetic compacts
+    const hemiLight = new THREE.HemisphereLight(0xdce8f4, 0x3b4958, 0.32);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-    keyLight.position.set(3.4, 5.2, 4.1);
+    const keyLight = new THREE.DirectionalLight(0xfffcf8, 1.45);
+    keyLight.position.set(4.2, 5.4, 2.8);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd2e6f9, 0.95);
-    rimLight.position.set(-3.5, 2.4, -3.6);
+    const rimLight = new THREE.DirectionalLight(0x89b0d0, 1.1);
+    rimLight.position.set(-4.0, 2.2, -3.5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.42);
-    fillLight.position.set(0, 0.8, 4.4);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.15);
+    fillLight.position.set(-1.5, 0.6, 4.0);
     scene.add(fillLight);
 
     // Lightweight baked radial contact shadow (zero extra scene draw passes)

@@ -193,7 +193,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
             onPointerMove={handlePointerMove}
             className={`viewport-grid-surface flex-1 min-h-[290px] sm:min-h-[410px] flex flex-col items-center justify-center p-5 sm:p-8 text-center relative select-none overflow-hidden transition-colors ${
               viewMode === '3d' && !activeGlbBuffer ? 'cursor-grab active:cursor-grabbing' : ''
-            }`}
+            } ${viewMode === '3d' && activeGlbBuffer ? '!bg-[#DCEAF6]/75' : ''}`}
           >
             <div
               className={`pointer-events-none absolute inset-3 sm:inset-5 flex flex-col justify-between p-1 transition-opacity duration-200 ${
