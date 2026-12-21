@@ -2,8 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
-  type DragEvent,
   type PointerEvent,
 } from 'react';
 import type { ShadeOption } from '../data/productData';
@@ -26,6 +24,19 @@ function isValidGlbOrGltfBuffer(buffer: ArrayBuffer): boolean {
   return head.startsWith('{') && !head.toLowerCase().startsWith('<!doctype') && !head.startsWith('<html');
 }
 
+async function fetchGlbBuffer(url: string, signal: AbortSignal): Promise<ArrayBuffer | null> {
+  try {
+    const res = await fetch(url, { cache: 'no-cache', signal });
+    if (!res.ok) return null;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) return null;
+    const buffer = await res.arrayBuffer();
+    return isValidGlbOrGltfBuffer(buffer) ? buffer : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function DesignSection({ selectedShade }: DesignSectionProps) {
   const [viewMode, setViewMode] = useState<'3d' | 'profile'>('3d');
   const [compactOpen, setCompactOpen] = useState(false);
@@ -33,102 +44,61 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
   const [tilt, setTilt] = useState({ x: -10, y: 14 });
   const [isDragging, setIsDragging] = useState(false);
 
-  const [glbBuffer, setGlbBuffer] = useState<ArrayBuffer | null>(null);
-  const [repoGlbBuffer, setRepoGlbBuffer] = useState<ArrayBuffer | null>(null);
-  const [glbSource, setGlbSource] = useState<'repo' | 'upload' | null>(null);
+  const [closedGlbBuffer, setClosedGlbBuffer] = useState<ArrayBuffer | null>(null);
+  const [openGlbBuffer, setOpenGlbBuffer] = useState<ArrayBuffer | null>(null);
   const [glbMeta, setGlbMeta] = useState<GlbViewerMeta | null>(null);
   const [glbResetSignal, setGlbResetSignal] = useState(0);
   const [isGlbAnimating, setIsGlbAnimating] = useState(true);
-  const [isDropHover, setIsDropHover] = useState(false);
-  const [glbError, setGlbError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  const activeGlbBuffer = compactOpen ? openGlbBuffer : closedGlbBuffer;
 
   useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const modelUrl = `${import.meta.env.BASE_URL}models/cushion.glb`;
+    const section = sectionRef.current;
+    if (!section) return;
 
-    fetch(modelUrl, { cache: 'no-store', signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) return null;
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (contentType.includes('text/html')) return null;
-        const buffer = await res.arrayBuffer();
-        if (!isValidGlbOrGltfBuffer(buffer)) return null;
-        return buffer;
-      })
-      .then((buffer) => {
-        if (!active || !buffer) return;
-        setRepoGlbBuffer(buffer);
-        setGlbBuffer(buffer);
-        setGlbSource('repo');
-        setGlbError(null);
-      })
-      .catch(() => {
-        // Ignore when cushion.glb is not uploaded yet
-      });
+    let active = true;
+    let startedFetch = false;
+    const controller = new AbortController();
+
+    const startLoad = async () => {
+      if (startedFetch || !active) return;
+      startedFetch = true;
+      const base = `${import.meta.env.BASE_URL}models/`;
+
+      const [closedSpecific, openBuf] = await Promise.all([
+        fetchGlbBuffer(`${base}cushion-closed.glb`, controller.signal),
+        fetchGlbBuffer(`${base}cushion-open.glb`, controller.signal),
+      ]);
+
+      const closedBuf =
+        closedSpecific ?? (await fetchGlbBuffer(`${base}cushion.glb`, controller.signal));
+
+      if (!active) return;
+      if (closedBuf) setClosedGlbBuffer(closedBuf);
+      if (openBuf) setOpenGlbBuffer(openBuf);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void startLoad();
+        }
+      },
+      { rootMargin: '500px 0px' },
+    );
+    observer.observe(section);
 
     return () => {
       active = false;
+      observer.disconnect();
       controller.abort();
     };
   }, []);
 
-  const loadLocalGlbFile = async (file: File) => {
-    const lowerName = file.name.toLowerCase();
-    if (!lowerName.endsWith('.glb') && !lowerName.endsWith('.gltf')) {
-      setGlbError('.glb 또는 .gltf 3D 파일만 불러올 수 있습니다.');
-      return;
-    }
-
-    try {
-      const buffer = await file.arrayBuffer();
-      if (!isValidGlbOrGltfBuffer(buffer)) {
-        setGlbError('유효한 GLB/GLTF 형식이 아닙니다. 내보내기 설정을 확인해 주세요.');
-        return;
-      }
-      setGlbError(null);
-      setGlbMeta(null);
-      setIsGlbAnimating(true);
-      setGlbBuffer(buffer);
-      setGlbSource('upload');
-      setViewMode('3d');
-    } catch {
-      setGlbError('파일을 읽는 중 문제가 발생했습니다.');
-    }
-  };
-
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      void loadLocalGlbFile(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    if (viewMode !== '3d') return;
-    e.preventDefault();
-    setIsDropHover(true);
-  };
-
-  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
-    setIsDropHover(false);
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    if (viewMode !== '3d') return;
-    e.preventDefault();
-    setIsDropHover(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      void loadLocalGlbFile(file);
-    }
-  };
-
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || viewMode !== '3d' || glbBuffer) return;
+    if (!isDragging || viewMode !== '3d' || activeGlbBuffer) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 34;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * -28;
@@ -139,7 +109,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
   };
 
   return (
-    <section id="design" className="py-12 lg:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section ref={sectionRef} id="design" className="py-12 lg:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
       <Reveal className="mb-7 sm:mb-10">
         <span className="text-xs font-mono tracking-wider text-silksky">
           02. Super Sleek Design
@@ -154,15 +124,6 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left: Interactive 3D & 21mm Profile Viewport */}
         <div className="lg:col-span-6 flex flex-col">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".glb,.gltf"
-            onChange={handleFileChange}
-            className="hidden"
-            aria-label="3D GLB 모델 파일 선택"
-          />
-
           <div className="flex flex-wrap items-center justify-between border border-b-0 border-coolsky bg-white/90 px-3 sm:px-4 py-2 gap-2">
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -190,31 +151,25 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {viewMode === '3d' && !glbBuffer && (
+              {viewMode === '3d' && (
                 <button
                   type="button"
-                  onClick={() => setCompactOpen((prev) => !prev)}
+                  onClick={() => {
+                    setIsDragging(false);
+                    setCompactOpen((prev) => !prev);
+                  }}
                   className="text-[11px] font-semibold px-2.5 py-1.5 border border-deepslate bg-white text-deepslate hover:bg-deepslate hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {compactOpen ? '닫기' : '열기'}
                 </button>
               )}
-              {viewMode === '3d' && glbBuffer && glbMeta?.hasAnimations && (
+              {viewMode === '3d' && activeGlbBuffer && glbMeta?.hasAnimations && (
                 <button
                   type="button"
                   onClick={() => setIsGlbAnimating((prev) => !prev)}
                   className="text-[11px] font-semibold px-2.5 py-1.5 border border-deepslate bg-white text-deepslate hover:bg-deepslate hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {isGlbAnimating ? '모션 정지' : '모션 재생'}
-                </button>
-              )}
-              {viewMode === '3d' && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="text-[11px] font-semibold px-2.5 py-1.5 border border-coolsky bg-white text-deepslate hover:border-deepslate transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  GLB 넣기
                 </button>
               )}
               <button
@@ -232,16 +187,13 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
           </div>
 
           <div
-            onPointerDown={() => viewMode === '3d' && !glbBuffer && setIsDragging(true)}
+            onPointerDown={() => viewMode === '3d' && !activeGlbBuffer && setIsDragging(true)}
             onPointerUp={() => setIsDragging(false)}
             onPointerLeave={() => setIsDragging(false)}
             onPointerMove={handlePointerMove}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
             className={`viewport-grid-surface flex-1 min-h-[290px] sm:min-h-[410px] flex flex-col items-center justify-center p-5 sm:p-8 text-center relative select-none overflow-hidden transition-colors ${
-              viewMode === '3d' && !glbBuffer ? 'cursor-grab active:cursor-grabbing' : ''
-            } ${isDropHover ? 'ring-2 ring-inset ring-silksky bg-icymist/40' : ''}`}
+              viewMode === '3d' && !activeGlbBuffer ? 'cursor-grab active:cursor-grabbing' : ''
+            }`}
           >
             <div
               className={`pointer-events-none absolute inset-3 sm:inset-5 flex flex-col justify-between p-1 transition-opacity duration-200 ${
@@ -259,17 +211,19 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
             </div>
 
             {viewMode === '3d' ? (
-              glbBuffer ? (
+              activeGlbBuffer ? (
                 <div className="z-10 my-auto flex flex-col items-center justify-center w-full pt-3 sm:pt-0">
                   <GlbCushionViewer
-                    modelBuffer={glbBuffer}
+                    modelBuffer={activeGlbBuffer}
                     resetSignal={glbResetSignal}
                     isAnimating={isGlbAnimating}
                     onMetaLoaded={(meta) => setGlbMeta(meta)}
-                    onError={(msg) => {
-                      setGlbError(msg);
-                      setGlbBuffer(repoGlbBuffer);
-                      setGlbSource(repoGlbBuffer ? 'repo' : null);
+                    onError={() => {
+                      if (compactOpen) {
+                        setOpenGlbBuffer(null);
+                      } else {
+                        setClosedGlbBuffer(null);
+                      }
                     }}
                   />
 
@@ -287,24 +241,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
                     >
                       RESET
                     </button>
-                    {glbSource === 'upload' && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setGlbBuffer(repoGlbBuffer);
-                          setGlbSource(repoGlbBuffer ? 'repo' : null);
-                          setGlbError(null);
-                        }}
-                        className="px-2 py-0.5 text-[10px] font-mono border border-coolsky bg-white text-coolgray hover:border-deepslate hover:text-deepslate cursor-pointer whitespace-nowrap"
-                      >
-                        기본 뷰로
-                      </button>
-                    )}
                   </div>
-                  {glbError && (
-                    <p className="text-[11px] text-rose-600 mt-1.5">{glbError}</p>
-                  )}
                 </div>
               ) : (
                 <div className="z-10 my-auto flex flex-col items-center justify-center w-full pt-4 sm:pt-0" style={{ perspective: '900px' }}>
@@ -389,9 +326,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3">
-                    <p className="text-[11px] sm:text-xs text-coolgray">
-                      드래그로 3D 회전 · .GLB 파일 드롭 가능
-                    </p>
+                    <p className="text-[11px] sm:text-xs text-coolgray">드래그로 3D 회전</p>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -403,9 +338,6 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
                       RESET
                     </button>
                   </div>
-                  {glbError && (
-                    <p className="text-[11px] text-rose-600 mt-1.5">{glbError}</p>
-                  )}
                 </div>
               )
             ) : (

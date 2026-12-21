@@ -14,6 +14,7 @@ export default function SilkCanvas() {
     let h = (canvas.height = window.innerHeight);
     let t = 0;
     let rafId = 0;
+    let lastDrawTime = 0;
 
     const resize = () => {
       if (!canvas) return;
@@ -21,12 +22,12 @@ export default function SilkCanvas() {
       h = canvas.height = window.innerHeight;
     };
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
     const waves = [
-      { y: 0.22, amp: 44, freq: 0.002, speed: 0.0055, color: 'rgba(220, 234, 246, 0.36)', thick: 115 },
-      { y: 0.54, amp: 56, freq: 0.0017, speed: 0.0042, color: 'rgba(255, 255, 255, 0.62)', thick: 130 },
-      { y: 0.8, amp: 38, freq: 0.0024, speed: 0.005, color: 'rgba(137, 176, 208, 0.18)', thick: 90 },
+      { y: 0.22, amp: 44, freq: 0.002, speed: 0.011, color: 'rgba(220, 234, 246, 0.36)', thick: 115 },
+      { y: 0.54, amp: 56, freq: 0.0017, speed: 0.0084, color: 'rgba(255, 255, 255, 0.62)', thick: 130 },
+      { y: 0.8, amp: 38, freq: 0.0024, speed: 0.01, color: 'rgba(137, 176, 208, 0.18)', thick: 90 },
     ];
 
     const renderFrame = () => {
@@ -35,14 +36,14 @@ export default function SilkCanvas() {
         ctx.beginPath();
         const base = h * v.y;
         ctx.moveTo(0, base);
-        for (let x = 0; x <= w; x += 24) {
+        for (let x = 0; x <= w; x += 36) {
           const y =
             base +
             Math.sin(x * v.freq + t * v.speed + i * 1.5) * v.amp +
             Math.cos(x * v.freq * 0.5 - t * v.speed * 0.7) * (v.amp * 0.4);
           ctx.lineTo(x, y);
         }
-        for (let x = w; x >= 0; x -= 24) {
+        for (let x = w; x >= 0; x -= 36) {
           const y = base + v.thick + Math.sin(x * v.freq + t * v.speed + i * 1.5 + 0.45) * (v.amp * 0.85);
           ctx.lineTo(x, y);
         }
@@ -55,9 +56,12 @@ export default function SilkCanvas() {
     if (prefersReducedMotion) {
       renderFrame();
     } else {
-      const loop = () => {
-        t += 1;
-        renderFrame();
+      const loop = (now: number) => {
+        if (!document.hidden && now - lastDrawTime >= 32) {
+          lastDrawTime = now;
+          t += 1;
+          renderFrame();
+        }
         rafId = requestAnimationFrame(loop);
       };
       rafId = requestAnimationFrame(loop);

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface GlbViewerMeta {
@@ -18,6 +19,17 @@ interface GlbCushionViewerProps {
   onError?: (message: string) => void;
 }
 
+interface CachedParsedModel {
+  root: THREE.Object3D;
+  animations: THREE.AnimationClip[];
+  hasAnimations: boolean;
+  meshCount: number;
+  triangleCount: number;
+  idleDpr: number;
+  shadowScale: number;
+  shadowY: number;
+}
+
 function detectSoftwareWebGL(): boolean {
   try {
     const testCanvas = document.createElement('canvas');
@@ -25,11 +37,74 @@ function detectSoftwareWebGL(): boolean {
     if (!gl) return true;
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     if (!dbg) return false;
-    const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(renderer);
+    const gpu = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
   } catch {
     return false;
   }
+}
+
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      size * 0.06,
+      size / 2,
+      size / 2,
+      size * 0.48,
+    );
+    grad.addColorStop(0, 'rgba(24, 32, 40, 0.24)');
+    grad.addColorStop(0.5, 'rgba(24, 32, 40, 0.1)');
+    grad.addColorStop(1, 'rgba(24, 32, 40, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function downscaleTextureIfNeeded(texture: THREE.Texture, maxSize: number): void {
+  const img = texture.image as
+    | { width?: number; height?: number; close?: () => void }
+    | undefined;
+  if (!img || typeof img.width !== 'number' || typeof img.height !== 'number') return;
+  const w = img.width;
+  const h = img.height;
+  if (w <= maxSize && h <= maxSize) return;
+
+  const scale = maxSize / Math.max(w, h);
+  const targetW = Math.max(1, Math.round(w * scale));
+  const targetH = Math.max(1, Math.round(h * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.drawImage(img as CanvasImageSource, 0, 0, targetW, targetH);
+  if (typeof img.close === 'function') {
+    img.close();
+  }
+  texture.image = canvas;
+  texture.anisotropy = 1;
+  texture.needsUpdate = true;
+}
+
+function countGeometryTriangles(geometry: THREE.BufferGeometry): number {
+  if (geometry.index) {
+    return geometry.index.count / 3;
+  }
+  const pos = geometry.attributes.position;
+  return pos ? pos.count / 3 : 0;
 }
 
 function disposeObject3D(root: THREE.Object3D) {
@@ -66,6 +141,7 @@ export default function GlbCushionViewer({
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const requestRenderRef = useRef<(() => void) | null>(null);
+  const setActiveBufferRef = useRef<((buffer: ArrayBuffer) => void) | null>(null);
   const animatingRef = useRef(isAnimating);
   const onMetaLoadedRef = useRef(onMetaLoaded);
   const onErrorRef = useRef(onError);
@@ -81,6 +157,9 @@ export default function GlbCushionViewer({
     const isSoftwareGl = detectSoftwareWebGL();
     const width = Math.max(container.clientWidth, 280);
     const height = Math.max(container.clientHeight, 260);
+    const baseDpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    let idleDpr = baseDpr;
+    let triangleCount = 0;
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -90,12 +169,9 @@ export default function GlbCushionViewer({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = false;
+    renderer.setPixelRatio(idleDpr);
     renderer.setSize(width, height);
-    if (!isSoftwareGl) {
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    }
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -118,7 +194,7 @@ export default function GlbCushionViewer({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(DEFAULT_TARGET);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.07;
+    controls.dampingFactor = 0.12;
     controls.enablePan = false;
     controls.minDistance = 1.5;
     controls.maxDistance = 6.5;
@@ -127,86 +203,171 @@ export default function GlbCushionViewer({
     controlsRef.current = controls;
 
     // Studio three-point lighting suited for porcelain & satin cosmetic compact
-    const hemiLight = new THREE.HemisphereLight(0xf6faff, 0xc7d7e6, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xf6faff, 0xc7d7e6, 0.7);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
     keyLight.position.set(3.4, 5.2, 4.1);
-    if (!isSoftwareGl) {
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-      keyLight.shadow.bias = -0.0005;
-      keyLight.shadow.camera.near = 0.5;
-      keyLight.shadow.camera.far = 16;
-      keyLight.shadow.camera.left = -2.2;
-      keyLight.shadow.camera.right = 2.2;
-      keyLight.shadow.camera.top = 2.2;
-      keyLight.shadow.camera.bottom = -2.2;
-    }
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0xd2e6f9, 0.95);
     rimLight.position.set(-3.5, 2.4, -3.6);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.42);
     fillLight.position.set(0, 0.8, 4.4);
     scene.add(fillLight);
 
-    // Grounded subtle contact shadow receiver on transparent canvas
-    const shadowGeo = new THREE.PlaneGeometry(6, 6);
-    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.12 });
+    // Lightweight baked radial contact shadow (zero extra scene draw passes)
+    const shadowTex = createContactShadowTexture();
+    const shadowGeo = new THREE.PlaneGeometry(2.8, 2.8);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      depthWrite: false,
+    });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = -0.6;
-    shadowPlane.receiveShadow = !isSoftwareGl;
     scene.add(shadowPlane);
 
-    let loadedModel: THREE.Object3D | null = null;
+    const modelCache = new Map<ArrayBuffer, CachedParsedModel>();
+    let activeModel: THREE.Object3D | null = null;
     let mixer: THREE.AnimationMixer | null = null;
-    let rafId = 0;
+    let hasAnimations = false;
+    let loadSeq = 0;
+    let frameId = 0;
+    let renderBusy = false;
+    let renderDirty = false;
     let isDisposed = false;
-    let needsRender = true;
+    let isVisible = true;
+    let isUserInteracting = false;
     const clock = new THREE.Clock();
+    const prevCamPos = new THREE.Vector3().copy(camera.position);
 
-    const drawFrame = () => {
-      rafId = 0;
-      if (isDisposed) return;
-
-      const delta = clock.getDelta();
-      let keepLooping = false;
-
-      if (mixer && animatingRef.current) {
-        mixer.update(delta);
-        keepLooping = true;
-      }
-
-      if (controls.enableDamping) {
-        const damped = controls.update();
-        if (damped) keepLooping = true;
-      }
-
-      renderer.render(scene, camera);
-
-      if (keepLooping || needsRender) {
-        needsRender = false;
-        rafId = window.requestAnimationFrame(drawFrame);
+    const afterDraw = (cb: () => void) => {
+      try {
+        const gl = renderer.getContext() as WebGL2RenderingContext;
+        if (!gl || typeof gl.fenceSync !== 'function') {
+          frameId = window.setTimeout(cb, 80);
+          return;
+        }
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (isDisposed) {
+            if (sync) gl.deleteSync(sync);
+            return;
+          }
+          const state = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
+          if (state === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      } catch {
+        frameId = window.setTimeout(cb, 80);
       }
     };
 
     const requestRender = () => {
-      if (isDisposed) return;
-      needsRender = true;
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(drawFrame);
+      if (isDisposed || !isVisible || document.hidden) return;
+      if (renderBusy) {
+        renderDirty = true;
+        return;
       }
+      renderBusy = true;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0;
+        if (isDisposed || !isVisible || document.hidden) {
+          renderBusy = false;
+          return;
+        }
+        renderDirty = false;
+
+        const delta = Math.min(clock.getDelta(), 0.05);
+        let keepLooping = false;
+
+        if (mixer && hasAnimations && animatingRef.current) {
+          mixer.update(delta);
+          keepLooping = true;
+        }
+
+        if (controls.enableDamping) {
+          prevCamPos.copy(camera.position);
+          const damped = controls.update();
+          const moved = prevCamPos.distanceToSquared(camera.position) > 1e-7;
+          if (damped && (moved || isUserInteracting)) {
+            keepLooping = true;
+          }
+        }
+
+        renderer.render(scene, camera);
+
+        const done = () => {
+          renderBusy = false;
+          if (!isDisposed && isVisible && !document.hidden && (renderDirty || keepLooping)) {
+            requestRender();
+          }
+        };
+
+        if (isSoftwareGl) {
+          afterDraw(done);
+        } else {
+          done();
+        }
+      });
     };
     requestRenderRef.current = requestRender;
+
+    const handleControlsStart = () => {
+      isUserInteracting = true;
+      if (!isSoftwareGl && triangleCount > 35_000 && idleDpr > 1) {
+        renderer.setPixelRatio(1);
+      }
+      requestRender();
+    };
+
+    const handleControlsEnd = () => {
+      isUserInteracting = false;
+      if (!isSoftwareGl && renderer.getPixelRatio() !== idleDpr) {
+        renderer.setPixelRatio(idleDpr);
+      }
+      requestRender();
+    };
 
     const handleControlsChange = () => {
       requestRender();
     };
+
+    controls.addEventListener('start', handleControlsStart);
+    controls.addEventListener('end', handleControlsEnd);
     controls.addEventListener('change', handleControlsChange);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const nextVisible = Boolean(entry?.isIntersecting);
+        isVisible = nextVisible;
+        if (nextVisible) {
+          clock.getDelta();
+          requestRender();
+        }
+      },
+      { threshold: 0.01 },
+    );
+    visibilityObserver.observe(container);
+
+    const handleDocumentVisibility = () => {
+      if (!document.hidden && isVisible) {
+        clock.getDelta();
+        requestRender();
+      }
+    };
+    document.addEventListener('visibilitychange', handleDocumentVisibility);
 
     const resizeObserver = new ResizeObserver((entries) => {
       if (isDisposed) return;
@@ -225,101 +386,217 @@ export default function GlbCushionViewer({
     dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
-    // Clone buffer because GLTFLoader.parse may detach/consume buffers in some paths
-    const safeBuffer = modelBuffer.slice(0);
-    gltfLoader.parse(
-      safeBuffer,
-      '',
-      (gltf) => {
-        if (isDisposed) {
-          disposeObject3D(gltf.scene);
-          return;
+    const mountCachedModel = (entry: CachedParsedModel) => {
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer = null;
+      }
+      if (activeModel) {
+        scene.remove(activeModel);
+      }
+
+      activeModel = entry.root;
+      triangleCount = entry.triangleCount;
+      idleDpr = entry.idleDpr;
+      hasAnimations = entry.hasAnimations;
+
+      controls.enableDamping = !isSoftwareGl && entry.triangleCount <= 220_000;
+      renderer.setPixelRatio(idleDpr);
+
+      shadowPlane.scale.set(entry.shadowScale, entry.shadowScale, 1);
+      shadowPlane.position.y = entry.shadowY;
+
+      scene.add(entry.root);
+
+      if (entry.hasAnimations) {
+        mixer = new THREE.AnimationMixer(entry.root);
+        for (const clip of entry.animations) {
+          mixer.clipAction(clip).play();
         }
+      }
 
-        const root = gltf.scene;
-        const box = new THREE.Box3().setFromObject(root);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
+      if (!isSoftwareGl) {
+        renderer.compile(scene, camera);
+      }
 
-        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-        const targetExtent = 2.15;
-        const scale = targetExtent / maxDim;
+      onMetaLoadedRef.current?.({
+        hasAnimations: entry.hasAnimations,
+        meshCount: entry.meshCount,
+      });
 
-        root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+      clock.getDelta();
+      requestRender();
+    };
 
-        const scaledBox = new THREE.Box3().setFromObject(root);
-        shadowPlane.position.y = scaledBox.min.y - 0.015;
+    const loadBufferIntoScene = (buffer: ArrayBuffer) => {
+      const seq = ++loadSeq;
+      const cached = modelCache.get(buffer);
+      if (cached) {
+        mountCachedModel(cached);
+        return;
+      }
 
-        let meshCount = 0;
-        const maxAniso = isSoftwareGl ? 1 : Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-        root.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) {
-            meshCount += 1;
-            if (!isSoftwareGl) {
-              mesh.castShadow = true;
-              mesh.receiveShadow = true;
+      gltfLoader.parse(
+        buffer,
+        '',
+        (gltf) => {
+          if (isDisposed) {
+            disposeObject3D(gltf.scene);
+            return;
+          }
+
+          const root = gltf.scene;
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const targetExtent = 2.15;
+          const scale = targetExtent / maxDim;
+
+          root.scale.setScalar(scale);
+          root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+          root.updateMatrixWorld(true);
+
+          const scaledBox = new THREE.Box3().setFromObject(root);
+          const scaledSize = new THREE.Vector3();
+          scaledBox.getSize(scaledSize);
+          const footprint = Math.max(scaledSize.x, scaledSize.z, 1.4) * 1.45;
+          const shadowScale = footprint / 2.8;
+          const shadowY = scaledBox.min.y - 0.015;
+
+          let meshCount = 0;
+          let totalTris = 0;
+          const seenMaterials = new Set<THREE.Material>();
+
+          root.traverse((obj) => {
+            const mesh = obj as THREE.Mesh;
+            if (mesh.isMesh) {
+              meshCount += 1;
+              if (mesh.geometry) {
+                totalTris += countGeometryTriangles(mesh.geometry);
+              }
+              const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+              for (const mat of mats) {
+                if (mat) seenMaterials.add(mat);
+              }
             }
-            const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-            for (const mat of mats) {
-              if (!mat) continue;
-              const map = (mat as THREE.MeshStandardMaterial).map;
-              if (map) {
-                map.anisotropy = maxAniso;
+          });
+
+          const modelHasAnimations = Boolean(gltf.animations && gltf.animations.length > 0);
+          let computedIdleDpr = baseDpr;
+          if (isSoftwareGl || totalTris > 150_000) {
+            computedIdleDpr = 1;
+          } else if (totalTris > 60_000) {
+            computedIdleDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+          }
+
+          const seenTextures = new Set<THREE.Texture>();
+          const maxColorTex = totalTris > 100_000 ? 768 : 1024;
+          const maxDataTex = 512;
+
+          for (const mat of seenMaterials) {
+            const stdMat = mat as THREE.MeshStandardMaterial & THREE.MeshPhysicalMaterial;
+
+            if (
+              typeof stdMat.transmission === 'number' &&
+              stdMat.transmission > 0 &&
+              (isSoftwareGl || totalTris > 25_000)
+            ) {
+              stdMat.transmission = 0;
+              stdMat.transparent = true;
+              stdMat.opacity = Math.min(stdMat.opacity || 1, 0.38);
+              stdMat.needsUpdate = true;
+            }
+
+            if (stdMat.map && !seenTextures.has(stdMat.map)) {
+              seenTextures.add(stdMat.map);
+              downscaleTextureIfNeeded(stdMat.map, maxColorTex);
+            }
+            if (stdMat.emissiveMap && !seenTextures.has(stdMat.emissiveMap)) {
+              seenTextures.add(stdMat.emissiveMap);
+              downscaleTextureIfNeeded(stdMat.emissiveMap, maxColorTex);
+            }
+
+            const dataMaps = [
+              stdMat.normalMap,
+              stdMat.roughnessMap,
+              stdMat.metalnessMap,
+              stdMat.aoMap,
+              stdMat.bumpMap,
+            ];
+            for (const dMap of dataMaps) {
+              if (dMap && !seenTextures.has(dMap)) {
+                seenTextures.add(dMap);
+                downscaleTextureIfNeeded(dMap, maxDataTex);
               }
             }
           }
-        });
 
-        loadedModel = root;
-        scene.add(root);
-
-        if (gltf.animations && gltf.animations.length > 0) {
-          mixer = new THREE.AnimationMixer(root);
-          for (const clip of gltf.animations) {
-            const action = mixer.clipAction(clip);
-            action.play();
+          if (!modelHasAnimations) {
+            root.traverse((obj) => {
+              obj.updateMatrix();
+              obj.matrixAutoUpdate = false;
+            });
           }
-        }
 
-        onMetaLoadedRef.current?.({
-          hasAnimations: Boolean(gltf.animations && gltf.animations.length > 0),
-          meshCount,
-        });
+          const entry: CachedParsedModel = {
+            root,
+            animations: gltf.animations || [],
+            hasAnimations: modelHasAnimations,
+            meshCount,
+            triangleCount: totalTris,
+            idleDpr: computedIdleDpr,
+            shadowScale,
+            shadowY,
+          };
+          modelCache.set(buffer, entry);
 
-        requestRender();
-      },
-      (err) => {
-        if (isDisposed) return;
-        console.error('GLB parse failed:', err);
-        onErrorRef.current?.('GLB 파일을 읽지 못했습니다. 손상되지 않은 .glb / .gltf 바이너리 파일인지 확인해 주세요.');
-      },
-    );
+          if (seq === loadSeq) {
+            mountCachedModel(entry);
+          }
+        },
+        (err) => {
+          if (isDisposed || seq !== loadSeq) return;
+          console.error('GLB parse failed:', err);
+          onErrorRef.current?.('GLB 파일을 읽지 못했습니다.');
+        },
+      );
+    };
 
+    setActiveBufferRef.current = loadBufferIntoScene;
     requestRender();
 
     return () => {
       isDisposed = true;
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
+      setActiveBufferRef.current = null;
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(frameId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleDocumentVisibility);
       resizeObserver.disconnect();
+      controls.removeEventListener('start', handleControlsStart);
+      controls.removeEventListener('end', handleControlsEnd);
       controls.removeEventListener('change', handleControlsChange);
       controls.dispose();
       dracoLoader.dispose();
       if (mixer) {
         mixer.stopAllAction();
       }
-      if (loadedModel) {
-        scene.remove(loadedModel);
-        disposeObject3D(loadedModel);
+      if (activeModel) {
+        scene.remove(activeModel);
       }
+      for (const entry of modelCache.values()) {
+        disposeObject3D(entry.root);
+      }
+      modelCache.clear();
       shadowGeo.dispose();
       shadowMat.dispose();
+      shadowTex.dispose();
       envTarget.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
@@ -330,6 +607,10 @@ export default function GlbCushionViewer({
       cameraRef.current = null;
       requestRenderRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    setActiveBufferRef.current?.(modelBuffer);
   }, [modelBuffer]);
 
   useEffect(() => {

@@ -35,6 +35,7 @@ export default function CursorMist({ shadeHex }: CursorMistProps) {
     let currentY = targetY;
     let scale = 1;
     let targetScale = 1;
+    let lastInteractive: boolean | null = null;
     let active = false;
     let rafId = 0;
 
@@ -65,13 +66,16 @@ export default function CursorMist({ shadeHex }: CursorMistProps) {
 
       const target = e.target as HTMLElement | null;
       const interactive = Boolean(target?.closest('a, button, [role="slider"], input, select'));
-      targetScale = interactive ? 1.55 : 1;
-      ring.style.background = interactive
-        ? 'radial-gradient(circle, transparent 42%, rgba(125, 205, 255, 0.58) 62%, rgba(224, 244, 255, 0.85) 73%, rgba(165, 222, 255, 0.28) 86%, transparent 100%)'
-        : 'radial-gradient(circle, transparent 40%, rgba(148, 214, 255, 0.44) 60%, rgba(232, 247, 255, 0.72) 72%, rgba(178, 228, 255, 0.2) 85%, transparent 100%)';
-      ring.style.filter = interactive
-        ? 'blur(0.5px) drop-shadow(0 0 6px rgba(148, 214, 255, 0.55))'
-        : 'blur(0.6px) drop-shadow(0 0 4px rgba(148, 214, 255, 0.36))';
+      if (interactive !== lastInteractive) {
+        lastInteractive = interactive;
+        targetScale = interactive ? 1.55 : 1;
+        ring.style.background = interactive
+          ? 'radial-gradient(circle, transparent 42%, rgba(125, 205, 255, 0.58) 62%, rgba(224, 244, 255, 0.85) 73%, rgba(165, 222, 255, 0.28) 86%, transparent 100%)'
+          : 'radial-gradient(circle, transparent 40%, rgba(148, 214, 255, 0.44) 60%, rgba(232, 247, 255, 0.72) 72%, rgba(178, 228, 255, 0.2) 85%, transparent 100%)';
+        ring.style.filter = interactive
+          ? 'blur(0.5px) drop-shadow(0 0 6px rgba(148, 214, 255, 0.55))'
+          : 'blur(0.6px) drop-shadow(0 0 4px rgba(148, 214, 255, 0.36))';
+      }
 
       if (!active) {
         active = true;
