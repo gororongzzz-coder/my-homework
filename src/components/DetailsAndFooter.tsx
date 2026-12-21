@@ -143,8 +143,8 @@ export default function DetailsAndFooter({ onOpenBuyModal }: DetailsAndFooterPro
                 </div>
                 <ul className="space-y-1.5 text-coolgray list-disc pl-4">
                   <li>원본 상세페이지(초반·후반부) 분석 및 누락 핵심 소구점 선별</li>
-                  <li>섹션별 대제목·서사 구조 기획 및 톤앤매너·카피 검수/피드백</li>
-                  <li>소윤 콜라보 연출, 모공 Before/After·스와치 이미지 크롭 방향 지정</li>
+                  <li>섹션별 대제목·서사 기획, 커서 파동·3D 조명 대비 등 인터랙션 피드백 및 디렉팅</li>
+                  <li>GPT 6와 협업해 쿠션 3D 모델(.glb) 제작 및 GitHub Pages 배포용 파일 구성</li>
                   <li>공식 구매처(에스쁘아 공식몰·올리브영·네이버 브랜드스토어) 링크 지정</li>
                 </ul>
               </div>
@@ -158,10 +158,10 @@ export default function DetailsAndFooter({ onOpenBuyModal }: DetailsAndFooterPro
                   <span className="text-xs font-bold text-deepslate">AI가 한 일</span>
                 </div>
                 <ul className="space-y-1.5 text-coolgray list-disc pl-4">
-                  <li>React · TypeScript · Tailwind CSS 기반 인터랙티브 웹 상세페이지 구현</li>
-                  <li>3D 케이스 뷰어, Before/After 슬라이더, 쉐이드 매칭, 모션 UI 개발</li>
-                  <li>원본 상세 이미지 텍스트·여백 크롭 전처리 및 발수 테스트 MP4 변환</li>
-                  <li>메인 히어로 제품 연출 이미지 생성 및 공식 구매처 연결 모달 구현</li>
+                  <li>React · TypeScript · Tailwind CSS · Three.js 기반 웹 상세페이지 구현</li>
+                  <li>3D 쿠션 .glb 뷰어(열기/닫기 전환·성능/조명 최적화) 및 커서 실크 파동 UI 개발</li>
+                  <li>Before/After 슬라이더, 쉐이드 매칭, 이미지 크롭 전처리 및 발수 테스트 MP4 변환</li>
+                  <li>메인 히어로 이미지 생성, 공식 구매처 연결 모달 및 GitHub Pages 배포 워크플로 구성</li>
                 </ul>
               </div>
 
@@ -184,18 +184,18 @@ export default function DetailsAndFooter({ onOpenBuyModal }: DetailsAndFooterPro
                     <strong className="text-deepslate">공식 판매처</strong> (에스쁘아 공식몰 · 올리브영 온라인몰 · 네이버 브랜드스토어)
                   </li>
                   <li>
-                    <strong className="text-deepslate">구성 레퍼런스</strong> (상세페이지 레이아웃 구조 및 3중 레이어 퍼프 설계 포인트)
+                    <strong className="text-deepslate">3D·미디어 협업</strong> (3D 쿠션 모델: 사용자 + GPT 6 협업 / 웹·히어로 컷: AI 지원)
                   </li>
                 </ul>
               </div>
 
-              {/* 04. AI로 만든 이미지 표시 */}
+              {/* 04. AI로 만든 이미지 및 3D 표시 */}
               <div className="border border-coolsky/70 bg-porcelain/70 p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="font-mono text-[11px] tracking-widest text-silksky uppercase">
                     04 · AI-Generated Media
                   </span>
-                  <span className="text-xs font-bold text-deepslate">AI로 만든 이미지 표시</span>
+                  <span className="text-xs font-bold text-deepslate">AI로 만든 이미지·3D 표시</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <img
@@ -207,8 +207,11 @@ export default function DetailsAndFooter({ onOpenBuyModal }: DetailsAndFooterPro
                     <p>
                       <strong className="text-deepslate">[AI 생성 이미지]</strong> 상단 Overview 히어로 섹션 제품 &amp; 아이시 실크 배경 연출 컷 1종
                     </p>
+                    <p>
+                      <strong className="text-deepslate">[GPT 6 협업 3D]</strong> Design 섹션 쿠션 3D 모델(.glb, 닫힘/열림) 및 인터랙티브 3D 뷰어
+                    </p>
                     <p className="text-[11px] leading-relaxed">
-                      ※ 그 외 인물(소윤), 모공 Before/After, 7쉐이드 발색·피치우롱 제형, 발수 테스트 영상, 퍼프·라인업 컷은 공식 상세페이지 원본 크롭본이며, 3D 단면·메쉬 도식은 코드(SVG)로 구현되었습니다.
+                      ※ 그 외 인물(소윤), 모공 Before/After, 7쉐이드 발색·피치우롱 제형, 발수 테스트 영상, 퍼프·라인업 컷은 공식 상세페이지 원본 크롭본이며, 메쉬 도식은 코드(SVG)로 구현되었습니다.
                     </p>
                   </div>
                 </div>

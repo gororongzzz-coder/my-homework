@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { SHADES, type ShadeOption } from '../data/productData';
 import { Reveal } from './MotionPrimitives';
 
@@ -48,6 +48,13 @@ function CreamSmearSwatch({
 
 export default function ColorSection({ selectedShade, onSelectShade }: ColorSectionProps) {
   const [compareView, setCompareView] = useState<'swatch' | 'arm' | 'face'>('swatch');
+  const swatchCompareRef = useRef<HTMLDivElement | null>(null);
+
+  const handleViewPeachOolong = () => {
+    onSelectShade('20.5');
+    setCompareView('swatch');
+    swatchCompareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   return (
     <section id="color" className="py-12 lg:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
@@ -100,7 +107,10 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
 
       <Reveal delayMs={90} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Skin Tone & Real Swatch Photography Comparison Panel */}
-        <div className="lg:col-span-7 flex flex-col border border-coolsky bg-white overflow-hidden min-w-0">
+        <div
+          ref={swatchCompareRef}
+          className="lg:col-span-7 flex flex-col border border-coolsky bg-white overflow-hidden min-w-0 scroll-mt-24"
+        >
           {/* Compact Top Mode Switcher */}
           <div className="px-3 sm:px-4 py-2.5 border-b border-coolsky bg-porcelain flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-mono text-coolgray">발색 비교 뷰</span>
@@ -261,14 +271,14 @@ export default function ColorSection({ selectedShade, onSelectShade }: ColorSect
 
               <button
                 type="button"
-                onClick={() => onSelectShade('20.5')}
+                onClick={handleViewPeachOolong}
                 className={`px-4 py-2 text-xs font-semibold border transition-colors cursor-pointer shrink-0 self-start ${
                   selectedShade.id === '20.5'
-                    ? 'border-deepslate bg-deepslate text-white'
+                    ? 'border-deepslate bg-deepslate text-white hover:bg-silksky hover:border-silksky hover:text-deepslate'
                     : 'border-deepslate bg-white text-deepslate hover:bg-deepslate hover:text-white'
                 }`}
               >
-                {selectedShade.id === '20.5' ? '피치우롱 선택됨 ✓' : '피치우롱 발색 보기 →'}
+                {selectedShade.id === '20.5' ? '피치우롱 발색 위로 보기 ↑' : '피치우롱 발색 보기 ↑'}
               </button>
             </div>
 

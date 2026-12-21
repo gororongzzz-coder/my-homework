@@ -38,7 +38,6 @@ async function fetchGlbBuffer(url: string, signal: AbortSignal): Promise<ArrayBu
 }
 
 export default function DesignSection({ selectedShade }: DesignSectionProps) {
-  const [viewMode, setViewMode] = useState<'3d' | 'profile'>('3d');
   const [compactOpen, setCompactOpen] = useState(false);
   const [showDimGuide, setShowDimGuide] = useState(true);
   const [tilt, setTilt] = useState({ x: -10, y: 14 });
@@ -98,7 +97,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
   }, []);
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || viewMode !== '3d' || activeGlbBuffer) return;
+    if (!isDragging || activeGlbBuffer) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 34;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * -28;
@@ -122,48 +121,25 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
       </Reveal>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Interactive 3D & 21mm Profile Viewport */}
+        {/* Left: Interactive 3D Viewport */}
         <div className="lg:col-span-6 flex flex-col">
           <div className="flex flex-wrap items-center justify-between border border-b-0 border-coolsky bg-white/90 px-3 sm:px-4 py-2 gap-2">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setViewMode('3d')}
-                className={`text-[11px] font-semibold px-2.5 py-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
-                  viewMode === '3d'
-                    ? 'border-deepslate bg-deepslate text-white'
-                    : 'border-coolsky bg-white text-coolgray hover:border-deepslate hover:text-deepslate'
-                }`}
-              >
-                3D 뷰
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('profile')}
-                className={`text-[11px] font-semibold px-2.5 py-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
-                  viewMode === 'profile'
-                    ? 'border-deepslate bg-deepslate text-white'
-                    : 'border-coolsky bg-white text-coolgray hover:border-deepslate hover:text-deepslate'
-                }`}
-              >
-                21mm 측면 비교
-              </button>
-            </div>
+            <span className="text-[11px] font-semibold px-2.5 py-1 bg-deepslate text-white tracking-wide whitespace-nowrap">
+              3D 뷰
+            </span>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {viewMode === '3d' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsDragging(false);
-                    setCompactOpen((prev) => !prev);
-                  }}
-                  className="text-[11px] font-semibold px-2.5 py-1.5 border border-deepslate bg-white text-deepslate hover:bg-deepslate hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {compactOpen ? '닫기' : '열기'}
-                </button>
-              )}
-              {viewMode === '3d' && activeGlbBuffer && glbMeta?.hasAnimations && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDragging(false);
+                  setCompactOpen((prev) => !prev);
+                }}
+                className="text-[11px] font-semibold px-2.5 py-1.5 border border-deepslate bg-white text-deepslate hover:bg-deepslate hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {compactOpen ? '닫기' : '열기'}
+              </button>
+              {activeGlbBuffer && glbMeta?.hasAnimations && (
                 <button
                   type="button"
                   onClick={() => setIsGlbAnimating((prev) => !prev)}
@@ -187,13 +163,13 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
           </div>
 
           <div
-            onPointerDown={() => viewMode === '3d' && !activeGlbBuffer && setIsDragging(true)}
+            onPointerDown={() => !activeGlbBuffer && setIsDragging(true)}
             onPointerUp={() => setIsDragging(false)}
             onPointerLeave={() => setIsDragging(false)}
             onPointerMove={handlePointerMove}
             className={`viewport-grid-surface flex-1 min-h-[290px] sm:min-h-[410px] flex flex-col items-center justify-center p-5 sm:p-8 text-center relative select-none overflow-hidden transition-colors ${
-              viewMode === '3d' && !activeGlbBuffer ? 'cursor-grab active:cursor-grabbing' : ''
-            } ${viewMode === '3d' && activeGlbBuffer ? '!bg-[#DCEAF6]/75' : ''}`}
+              !activeGlbBuffer ? 'cursor-grab active:cursor-grabbing' : '!bg-[#DCEAF6]/75'
+            }`}
           >
             <div
               className={`pointer-events-none absolute inset-3 sm:inset-5 flex flex-col justify-between p-1 transition-opacity duration-200 ${
@@ -210,8 +186,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
               </div>
             </div>
 
-            {viewMode === '3d' ? (
-              activeGlbBuffer ? (
+            {activeGlbBuffer ? (
                 <div className="z-10 my-auto flex flex-col items-center justify-center w-full pt-3 sm:pt-0">
                   <GlbCushionViewer
                     modelBuffer={activeGlbBuffer}
@@ -339,42 +314,7 @@ export default function DesignSection({ selectedShade }: DesignSectionProps) {
                     </button>
                   </div>
                 </div>
-              )
-            ) : (
-              <div className="z-10 w-full max-w-sm my-auto space-y-5 pt-4 sm:pt-0">
-                <div className="opacity-60">
-                  <div className="flex justify-between text-[10px] font-mono text-coolgray mb-1 px-2">
-                    <span>일반 쿠션</span>
-                    <span>~28mm</span>
-                  </div>
-                  <div className="mx-auto w-56 sm:w-64 h-11 sm:h-12 border border-dashed border-coolgray bg-white/70 rounded-sm flex items-center justify-center">
-                    <span className="text-[10px] font-mono text-coolgray">기존 두께</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-[10px] font-mono font-semibold text-deepslate mb-1.5 px-2">
-                    <span>실크 스킨 레이어 (21mm)</span>
-                    <span className="text-silksky">-25% SLIMMER</span>
-                  </div>
-                  <svg viewBox="0 0 320 74" className="w-full h-14 sm:h-16">
-                    <defs>
-                      <linearGradient id="profileGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#DCEAF6" />
-                        <stop offset="50%" stopColor="#FFFFFF" />
-                        <stop offset="100%" stopColor="#B8CFE3" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="30" y="16" width="260" height="16" rx="7" fill="url(#profileGrad)" stroke="#182028" strokeWidth="1.2" />
-                    <rect x="36" y="34" width="248" height="20" rx="8" fill="#EEF5FB" stroke="#89B0D0" strokeWidth="1.2" />
-                    <line x1="32" y1="33" x2="288" y2="33" stroke="#182028" strokeWidth="0.9" />
-                    <rect x="140" y="30" width="40" height="6" fill="#182028" />
-                  </svg>
-                </div>
-
-                <p className="text-xs text-coolgray">13g 본품 용량 유지 · 21mm 초슬림 프로파일</p>
-              </div>
-            )}
+              )}
           </div>
         </div>
 
